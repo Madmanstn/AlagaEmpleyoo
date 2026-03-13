@@ -1,0 +1,291 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- Stats Row -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center gap-3">
+                <div class="stat-icon bg-primary">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+                <div>
+                    <div class="stat-number">{{ total_workers }}</div>
+                    <div class="stat-label">Total Workers</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center gap-3">
+                <div class="stat-icon bg-success">
+                    <i class="bi bi-check-circle-fill"></i>
+                </div>
+                <div>
+                    <div class="stat-number">{{ present_today }}</div>
+                    <div class="stat-label">Present Today</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center gap-3">
+                <div class="stat-icon bg-warning">
+                    <i class="bi bi-building-fill"></i>
+                </div>
+                <div>
+                    <div class="stat-number">{{ active_projects }}</div>
+                    <div class="stat-label">Active Sites</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center gap-3">
+                <div class="stat-icon bg-info">
+                    <i class="bi bi-person-check-fill"></i>
+                </div>
+                <div>
+                    <div class="stat-number">{{ available_workers }}</div>
+                    <div class="stat-label">Available Workers</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Second Row -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card border-danger">
+            <div class="d-flex align-items-center gap-3">
+                <div class="stat-icon bg-danger">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                </div>
+                <div>
+                    <div class="stat-number text-danger">{{ overloaded_workers }}</div>
+                    <div class="stat-label">Overloaded Workers</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center gap-3">
+                <div class="stat-icon bg-secondary">
+                    <i class="bi bi-x-circle-fill"></i>
+                </div>
+                <div>
+                    <div class="stat-number">{{ absent_today }}</div>
+                    <div class="stat-label">Absent Today</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center gap-3">
+                <div class="stat-icon bg-orange">
+                    <i class="bi bi-clock-fill"></i>
+                </div>
+                <div>
+                    <div class="stat-number">{{ late_today }}</div>
+                    <div class="stat-label">Late Today</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center gap-3">
+                <div class="stat-icon bg-purple">
+                    <i class="bi bi-star-fill"></i>
+                </div>
+                <div>
+                    <div class="stat-number">{{ avg_performance }}</div>
+                    <div class="stat-label">Avg Performance</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tables Row -->
+<div class="row g-3">
+
+    <!-- Recent Attendance -->
+    <div class="col-md-6">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="mb-0 fw-bold">
+                    <i class="bi bi-clock text-primary"></i> Today's Attendance
+                </h6>
+                <a href="/attendance/" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Worker</th>
+                            <th>Time In</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in recent_attendance %}
+                        <tr>
+                            <td>{{ record.employee.get_full_name }}</td>
+                            <td>{{ record.time_in|time:"h:i A" }}</td>
+                            <td>
+                                {% if record.status == 'present' %}
+                                    <span class="badge bg-success">Present</span>
+                                {% elif record.status == 'late' %}
+                                    <span class="badge bg-warning">Late</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Absent</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" class="text-center text-muted">
+                                No attendance records today
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Projects -->
+    <div class="col-md-6">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="mb-0 fw-bold">
+                    <i class="bi bi-building text-warning"></i> Active Construction Sites
+                </h6>
+                <a href="/projects/" class="btn btn-sm btn-outline-warning">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Site Name</th>
+                            <th>Phase</th>
+                            <th>Workers</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for project in active_projects_list %}
+                        <tr>
+                            <td>{{ project.name }}</td>
+                            <td>{{ project.get_phase_display }}</td>
+                            <td>
+                                <span class="badge bg-primary">
+                                    {{ project.projectassignment_set.count }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" class="text-center text-muted">
+                                No active projects
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Available Workers -->
+    <div class="col-md-6">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="mb-0 fw-bold">
+                    <i class="bi bi-person-check text-success"></i> Available Workers
+                </h6>
+                <a href="/employees/?available=yes" class="btn btn-sm btn-outline-success">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Worker</th>
+                            <th>Trade</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for profile in available_workers_list %}
+                        <tr>
+                            <td>{{ profile.user.get_full_name }}</td>
+                            <td>{{ profile.get_trade_display }}</td>
+                            <td>
+                                <a href="/employees/{{ profile.pk }}/"
+                                   class="btn btn-xs btn-outline-primary btn-sm">
+                                    View
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" class="text-center text-muted">
+                                No available workers
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Suggestions -->
+    <div class="col-md-6">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="mb-0 fw-bold">
+                    <i class="bi bi-robot text-info"></i> AI Notifications
+                </h6>
+                <a href="/ai/" class="btn btn-sm btn-outline-info">View All</a>
+            </div>
+            <div class="d-flex flex-column gap-2">
+                {% if overloaded_workers > 0 %}
+                <div class="alert alert-danger mb-0 py-2">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <strong>{{ overloaded_workers }}</strong> worker(s) are overloaded
+                </div>
+                {% endif %}
+                {% if available_workers > 0 %}
+                <div class="alert alert-success mb-0 py-2">
+                    <i class="bi bi-check-circle"></i>
+                    <strong>{{ available_workers }}</strong> worker(s) ready for assignment
+                </div>
+                {% endif %}
+                {% if absent_today > 0 %}
+                <div class="alert alert-warning mb-0 py-2">
+                    <i class="bi bi-person-x"></i>
+                    <strong>{{ absent_today }}</strong> worker(s) absent today
+                </div>
+                {% endif %}
+                {% if not overloaded_workers and not available_workers and not absent_today %}
+                <div class="text-muted text-center py-3">
+                    <i class="bi bi-check-all"></i> Everything looks good today!
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

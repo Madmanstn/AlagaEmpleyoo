@@ -22,7 +22,8 @@ from django.shortcuts import redirect
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', lambda request: redirect('dashboard/')),
+    path('', lambda request: redirect('/accounts/login/')),
+
     path('accounts/', include('apps.accounts.urls')),
     path('dashboard/', include('apps.analytics.urls')),
     path('employees/', include('apps.employees.urls')),

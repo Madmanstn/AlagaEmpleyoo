@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Attendance{% endblock %}
+
+{% block content %}
+
+<!-- Summary Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center gap-3">
+                <div class="stat-icon bg-success">
+                    <i class="bi bi-check-circle-fill"></i>
+                </div>
+                <div>
+                    <div class="stat-number">{{ present }}</div>
+                    <div class="stat-label">Present</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center gap-3">
+                <div class="stat-icon bg-warning">
+                    <i class="bi bi-clock-fill"></i>
+                </div>
+                <div>
+                    <div class="stat-number">{{ late }}</div>
+                    <div class="stat-label">Late</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center gap-3">
+                <div class="stat-icon bg-danger">
+                    <i class="bi bi-x-circle-fill"></i>
+                </div>
+                <div>
+                    <div class="stat-number">{{ absent }}</div>
+                    <div class="stat-label">Absent</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center gap-3">
+                <div class="stat-icon bg-info">
+                    <i class="bi bi-calendar-check"></i>
+                </div>
+                <div>
+                    <div class="stat-number">{{ on_leave }}</div>
+                    <div class="stat-label">On Leave</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Actions -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h6 class="mb-0 fw-bold">
+        Today's Attendance — {{ today }}
+    </h6>
+    <div class="d-flex gap-2">
+        <a href="/attendance/time-in/" class="btn btn-success">
+            <i class="bi bi-box-arrow-in-right"></i> Time In
+        </a>
+        <a href="/attendance/report/" class="btn btn-outline-primary">
+            <i class="bi bi-file-text"></i> View Report
+        </a>
+    </div>
+</div>
+
+<!-- Attendance Table -->
+<div class="stat-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Worker</th>
+                    <th>Time In</th>
+                    <th>Time Out</th>
+                    <th>Hours</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                <tr>
+                    <td>
+                        <strong>{{ record.employee.get_full_name }}</strong>
+                    </td>
+                    <td>
+                        {{ record.time_in|time:"h:i A"|default:"--" }}
+                    </td>
+                    <td>
+                        {{ record.time_out|time:"h:i A"|default:"--" }}
+                    </td>
+                    <td>{{ record.hours_worked }} hrs</td>
+                    <td>
+                        {% if record.status == 'present' %}
+                            <span class="badge bg-success">Present</span>
+                        {% elif record.status == 'late' %}
+                            <span class="badge bg-warning">Late</span>
+                        {% elif record.status == 'absent' %}
+                            <span class="badge bg-danger">Absent</span>
+                        {% elif record.status == 'on_leave' %}
+                            <span class="badge bg-info">On Leave</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Half Day</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if not record.time_out %}
+                        <a href="/attendance/time-out/{{ record.id }}/"
+                           class="btn btn-sm btn-outline-danger">
+                            <i class="bi bi-box-arrow-right"></i> Time Out
+                        </a>
+                        {% else %}
+                            <span class="text-muted">Done</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-4">
+                        <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+                        No attendance records yet today.
+                        <a href="/attendance/time-in/">Record Time-In</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

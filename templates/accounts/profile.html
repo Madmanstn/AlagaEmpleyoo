@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container">
+    <h2>My Profile</h2>
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="form-group">
+            <label>First Name</label>
+            {{ form.first_name }}
+        </div>
+        <div class="form-group">
+            <label>Last Name</label>
+            {{ form.last_name }}
+        </div>
+        <div class="form-group">
+            <label>Email</label>
+            {{ form.email }}
+        </div>
+        <div class="form-group">
+            <label>Avatar</label>
+            {{ form.avatar }}
+        </div>
+        <button type="submit" class="btn btn-primary">Update Profile</button>
+        <a href="/accounts/change-password/" class="btn btn-secondary">Change Password</a>
+    </form>
+</div>
+{% endblock %}

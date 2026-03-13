@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Attendance Report{% endblock %}
+
+{% block content %}
+
+<!-- Filter Form -->
+<div class="stat-card mb-4">
+    <h6 class="fw-bold mb-3">
+        <i class="bi bi-funnel text-primary"></i> Filter Report
+    </h6>
+    <form method="GET">
+        <div class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">Date From</label>
+                {{ form.date_from }}
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Date To</label>
+                {{ form.date_to }}
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Worker</label>
+                {{ form.employee }}
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Status</label>
+                {{ form.status }}
+            </div>
+        </div>
+        <div class="mt-3">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-search"></i> Generate Report
+            </button>
+            <a href="/attendance/report/" class="btn btn-outline-secondary">
+                Clear
+            </a>
+        </div>
+    </form>
+</div>
+
+<!-- Summary -->
+{% if summary %}
+<div class="row g-3 mb-4">
+    <div class="col-md-2">
+        <div class="stat-card text-center">
+            <div class="stat-number">{{ summary.total }}</div>
+            <div class="stat-label">Total Records</div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="stat-card text-center">
+            <div class="stat-number text-success">{{ summary.present }}</div>
+            <div class="stat-label">Present</div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="stat-card text-center">
+            <div class="stat-number text-warning">{{ summary.late }}</div>
+            <div class="stat-label">Late</div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="stat-card text-center">
+            <div class="stat-number text-danger">{{ summary.absent }}</div>
+            <div class="stat-label">Absent</div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="stat-card text-center">
+            <div class="stat-number text-info">{{ summary.on_leave }}</div>
+            <div class="stat-label">On Leave</div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Results Table -->
+<div class="stat-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Worker</th>
+                    <th>Date</th>
+                    <th>Time In</th>
+                    <th>Time Out</th>
+                    <th>Hours</th>
+                    <th>Status</th>
+                    <th>Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                <tr>
+                    <td><strong>{{ record.employee.get_full_name }}</strong></td>
+                    <td>{{ record.date }}</td>
+                    <td>{{ record.time_in|time:"h:i A"|default:"--" }}</td>
+                    <td>{{ record.time_out|time:"h:i A"|default:"--" }}</td>
+                    <td>{{ record.hours_worked }} hrs</td>
+                    <td>
+                        {% if record.status == 'present' %}
+                            <span class="badge bg-success">Present</span>
+                        {% elif record.status == 'late' %}
+                            <span class="badge bg-warning">Late</span>
+                        {% elif record.status == 'absent' %}
+                            <span class="badge bg-danger">Absent</span>
+                        {% elif record.status == 'on_leave' %}
+                            <span class="badge bg-info">On Leave</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Half Day</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ record.notes|default:"--" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">
+                        <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+                        No records found. Use the filter above to generate a report.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AlagaEmpleyo - HR Management System</title>
+    {% load static %}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+</head>
+<body>
+
+<div class="d-flex">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <h5>AlagaEmpleyo</h5>
+            <small>HR Management</small>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="/dashboard/" class="nav-item {% if request.path == '/dashboard/' %}active{% endif %}">
+                <i class="bi bi-speedometer2"></i> Dashboard
+            </a>
+            <a href="/employees/" class="nav-item {% if '/employees/' in request.path %}active{% endif %}">
+                <i class="bi bi-people"></i> Workers
+            </a>
+            <a href="/attendance/" class="nav-item {% if '/attendance/' in request.path %}active{% endif %}">
+                <i class="bi bi-clock"></i> Attendance
+            </a>
+            <a href="/performance/" class="nav-item {% if '/performance/' in request.path %}active{% endif %}">
+                <i class="bi bi-bar-chart"></i> Performance
+            </a>
+            <a href="/projects/" class="nav-item {% if '/projects/' in request.path %}active{% endif %}">
+                <i class="bi bi-building"></i> Projects
+            </a>
+            <a href="/ai/" class="nav-item {% if '/ai/' in request.path %}active{% endif %}">
+                <i class="bi bi-robot"></i> AI Assignment
+            </a>
+            <a href="/notifications/" class="nav-item {% if '/notifications/' in request.path %}active{% endif %}">
+                <i class="bi bi-bell"></i> Notifications
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <a href="/accounts/profile/" class="nav-item">
+                <i class="bi bi-person"></i> {{ user.get_full_name }}
+            </a>
+            <a href="/accounts/logout/" class="nav-item text-danger">
+                <i class="bi bi-box-arrow-right"></i> Logout
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+
+        <!-- Top Bar -->
+        <div class="topbar">
+            <h6 class="mb-0">{% block page_title %}Dashboard{% endblock %}</h6>
+            <div class="topbar-right">
+                <span class="badge bg-primary">{{ user.get_role_display }}</span>
+                <span>{{ user.get_full_name }}</span>
+            </div>
+        </div>
+
+        <!-- Flash Messages -->
+        {% if messages %}
+        <div class="p-3">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Page Content -->
+        <div class="content-area">
+            {% block content %}{% endblock %}
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>
