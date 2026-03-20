@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Performance{% endblock %}
+
+{% block content %}
+
+<div class="page-header mb-4">
+    <h5 class="fw-bold">
+        <i class="bi bi-bar-chart text-primary"></i> Worker Performance
+    </h5>
+</div>
+
+<div class="stat-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Worker</th>
+                    <th>Trade</th>
+                    <th>Attendance Rate</th>
+                    <th>Performance Score</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for profile in profiles %}
+                <tr>
+                    <td>
+                        <strong>{{ profile.user.get_full_name }}</strong>
+                        <div class="text-muted" style="font-size:12px;">
+                            {{ profile.employee_id }}
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge bg-light text-dark">
+                            {{ profile.get_trade_display }}
+                        </span>
+                    </td>
+
+                    <!-- Attendance Rate -->
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="progress flex-grow-1"
+                                 style="height:6px; width:80px;">
+                                <div class="progress-bar bg-success"
+                                     data-width="{{ profile.get_attendance_rate }}"
+                                     style="width:0%">
+                                </div>
+                            </div>
+                            <small>{{ profile.get_attendance_rate }}%</small>
+                        </div>
+                    </td>
+
+                    <!-- Performance Score -->
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="progress flex-grow-1"
+                                 style="height:6px; width:80px;">
+                                <div class="progress-bar bg-warning"
+                                     data-width="{% widthratio profile.get_performance_score 10 100 %}"
+                                     style="width:0%">
+                                </div>
+                            </div>
+                            <small>{{ profile.get_performance_score }}/10</small>
+                        </div>
+                    </td>
+
+                    <td>
+                        {% if profile.employment_status == 'active' %}
+                            <span class="badge bg-success">Active</span>
+                        {% else %}
+                            <span class="badge bg-secondary">
+                                {{ profile.get_employment_status_display }}
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="d-flex gap-1">
+                            <a href="/performance/{{ profile.user.pk }}/"
+                               class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye"></i> View
+                            </a>
+                            {% if user.role != 'worker' %}
+                            <a href="/performance/{{ profile.user.pk }}/rate/"
+                               class="btn btn-sm btn-outline-warning">
+                                <i class="bi bi-star"></i> Rate
+                            </a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6">
+                        <div class="empty-state">
+                            <i class="bi bi-bar-chart"></i>
+                            <p>No workers found.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

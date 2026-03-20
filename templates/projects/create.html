@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block page_title %}New Construction Site{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="stat-card">
+            <h5 class="fw-bold mb-4">
+                <i class="bi bi-building-add text-primary"></i>
+                Create New Construction Site
+            </h5>
+            <form method="POST">
+                {% csrf_token %}
+                <div class="row g-3">
+                    <div class="col-md-8">
+                        <label class="form-label">Site Name</label>
+                        {{ form.name }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Priority</label>
+                        {{ form.priority }}
+                    </div>
+                    <div class="col-md-12">
+                        <label class="form-label">Location</label>
+                        {{ form.location }}
+                    </div>
+                    <div class="col-md-12">
+                        <label class="form-label">Description</label>
+                        {{ form.description }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Status</label>
+                        {{ form.status }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Phase</label>
+                        {{ form.phase }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Site Manager</label>
+                        {{ form.site_manager }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Worker Capacity</label>
+                        {{ form.worker_capacity }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Start Date</label>
+                        {{ form.start_date }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Deadline</label>
+                        {{ form.deadline }}
+                    </div>
+                    <div class="col-md-12">
+                        <label class="form-label">Required Skills</label>
+                        <div class="border rounded p-3">
+                            {{ form.required_skills }}
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-building-add"></i> Create Site
+                    </button>
+                    <a href="/projects/"
+                       class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

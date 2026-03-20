@@ -47,20 +47,3 @@
     </div>
 </div>
 {% endblock %}
-```
-
----
-
-## Rule Going Forward
-```
-templates/accounts/login.html     → extends 'base_guest.html'
-templates/accounts/register.html  → extends 'base_guest.html'
-
-ALL other pages                   → extends 'base.html'
-```
-
----
-
-Save all files and refresh:
-```
-http://127.0.0.1:8000/accounts/login/

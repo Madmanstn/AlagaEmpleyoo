@@ -21,32 +21,53 @@
         </div>
 
         <nav class="sidebar-nav">
-            <a href="/dashboard/" class="nav-item {% if request.path == '/dashboard/' %}active{% endif %}">
+            <a href="/dashboard/"
+               class="nav-item {% if request.path == '/dashboard/' %}active{% endif %}">
                 <i class="bi bi-speedometer2"></i> Dashboard
             </a>
-            <a href="/employees/" class="nav-item {% if '/employees/' in request.path %}active{% endif %}">
+            <a href="/employees/"
+               class="nav-item {% if '/employees/' in request.path %}active{% endif %}">
                 <i class="bi bi-people"></i> Workers
             </a>
-            <a href="/attendance/" class="nav-item {% if '/attendance/' in request.path %}active{% endif %}">
+            <a href="/attendance/"
+               class="nav-item {% if '/attendance/' in request.path %}active{% endif %}">
                 <i class="bi bi-clock"></i> Attendance
             </a>
-            <a href="/performance/" class="nav-item {% if '/performance/' in request.path %}active{% endif %}">
+            <a href="/performance/"
+               class="nav-item {% if '/performance/' in request.path %}active{% endif %}">
                 <i class="bi bi-bar-chart"></i> Performance
             </a>
-            <a href="/projects/" class="nav-item {% if '/projects/' in request.path %}active{% endif %}">
+            <a href="/projects/"
+               class="nav-item {% if '/projects/' in request.path %}active{% endif %}">
                 <i class="bi bi-building"></i> Projects
             </a>
-            <a href="/ai/" class="nav-item {% if '/ai/' in request.path %}active{% endif %}">
+            <a href="/ai/"
+               class="nav-item {% if '/ai/' in request.path %}active{% endif %}">
                 <i class="bi bi-robot"></i> AI Assignment
             </a>
-            <a href="/notifications/" class="nav-item {% if '/notifications/' in request.path %}active{% endif %}">
-                <i class="bi bi-bell"></i> Notifications
+
+            <!-- ✅ UPDATED — Notifications with badge -->
+            <a href="/notifications/"
+               class="nav-item {% if '/notifications/' in request.path %}active{% endif %}">
+                <i class="bi bi-bell"></i>
+                <span>Notifications</span>
+                {% if unread_notifications_count > 0 %}
+                <span class="badge bg-danger ms-auto"
+                      style="font-size:10px; margin-left:auto;">
+                    {{ unread_notifications_count }}
+                </span>
+                {% endif %}
             </a>
         </nav>
 
         <div class="sidebar-footer">
             <a href="/accounts/profile/" class="nav-item">
-                <i class="bi bi-person"></i> {{ user.get_full_name }}
+                <i class="bi bi-person"></i>
+                {% if user.get_full_name %}
+                    {{ user.get_full_name }}
+                {% else %}
+                    {{ user.username }}
+                {% endif %}
             </a>
             <a href="/accounts/logout/" class="nav-item text-danger">
                 <i class="bi bi-box-arrow-right"></i> Logout
@@ -61,8 +82,35 @@
         <div class="topbar">
             <h6 class="mb-0">{% block page_title %}Dashboard{% endblock %}</h6>
             <div class="topbar-right">
-                <span class="badge bg-primary">{{ user.get_role_display }}</span>
-                <span>{{ user.get_full_name }}</span>
+
+                <!-- ✅ UPDATED — Notification bell in topbar -->
+                <a href="/notifications/" class="position-relative me-2"
+                   style="color: #666; text-decoration:none;">
+                    <i class="bi bi-bell fs-5"></i>
+                    {% if unread_notifications_count > 0 %}
+                    <span class="position-absolute top-0 start-100
+                                 translate-middle badge rounded-pill bg-danger"
+                          style="font-size:9px;">
+                        {{ unread_notifications_count }}
+                    </span>
+                    {% endif %}
+                </a>
+
+                <span class="badge bg-primary">
+                    {% if user.role == 'admin' %}Admin
+                    {% elif user.role == 'hr_manager' %}HR Manager
+                    {% elif user.role == 'supervisor' %}Supervisor
+                    {% elif user.role == 'worker' %}Worker
+                    {% else %}{{ user.role }}
+                    {% endif %}
+                </span>
+                <span>
+                    {% if user.get_full_name %}
+                        {{ user.get_full_name }}
+                    {% else %}
+                        {{ user.username }}
+                    {% endif %}
+                </span>
             </div>
         </div>
 
@@ -71,8 +119,20 @@
         <div class="p-3">
             {% for message in messages %}
             <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                {% if message.tags == 'success' %}
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                {% elif message.tags == 'error' or message.tags == 'danger' %}
+                    <i class="bi bi-x-circle-fill me-2"></i>
+                {% elif message.tags == 'warning' %}
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                {% else %}
+                    <i class="bi bi-info-circle-fill me-2"></i>
+                {% endif %}
                 {{ message }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert">
+                </button>
             </div>
             {% endfor %}
         </div>
@@ -87,6 +147,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% load static %}
 <script src="{% static 'js/main.js' %}"></script>
+{% block extra_js %}{% endblock %}
 </body>
 </html>

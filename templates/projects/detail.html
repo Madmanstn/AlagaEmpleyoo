@@ -1,0 +1,213 @@
+{% extends 'base.html' %}
+
+{% block page_title %}{{ project.name }}{% endblock %}
+
+{% block content %}
+
+<!-- Project Header -->
+<div class="stat-card mb-4">
+    <div class="d-flex justify-content-between align-items-start">
+        <div>
+            <h5 class="fw-bold mb-1">{{ project.name }}</h5>
+            <div class="d-flex gap-2 flex-wrap">
+                <span class="badge bg-secondary">
+                    {{ project.get_phase_display }}
+                </span>
+                {% if project.status == 'active' %}
+                    <span class="badge bg-success">Active</span>
+                {% elif project.status == 'planning' %}
+                    <span class="badge bg-warning text-dark">Planning</span>
+                {% else %}
+                    <span class="badge bg-secondary">
+                        {{ project.get_status_display }}
+                    </span>
+                {% endif %}
+                {% if project.priority == 4 %}
+                    <span class="badge bg-danger">Urgent</span>
+                {% elif project.priority == 3 %}
+                    <span class="badge bg-warning text-dark">High Priority</span>
+                {% endif %}
+            </div>
+            {% if project.location %}
+            <div class="mt-2 text-muted" style="font-size:13px;">
+                <i class="bi bi-geo-alt"></i> {{ project.location }}
+            </div>
+            {% endif %}
+            {% if project.description %}
+            <div class="mt-2 text-muted" style="font-size:13px;">
+                {{ project.description }}
+            </div>
+            {% endif %}
+        </div>
+        <div class="text-end">
+            {% if project.deadline %}
+            <div class="text-muted" style="font-size:12px;">
+                Deadline: <strong>{{ project.deadline }}</strong>
+            </div>
+            {% endif %}
+            <div class="text-muted mt-1" style="font-size:12px;">
+                Workers:
+                <strong>{{ project.get_worker_count }}</strong>
+                {% if project.worker_capacity > 0 %}
+                    / {{ project.worker_capacity }}
+                {% endif %}
+            </div>
+            {% if user.is_hr %}
+            <a href="/projects/{{ project.pk }}/assign/"
+               class="btn btn-success btn-sm mt-2">
+                <i class="bi bi-person-plus"></i> Assign Worker
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+
+    <!-- Assigned Workers -->
+    <div class="col-md-5">
+        <div class="stat-card">
+            <h6 class="fw-bold mb-3">
+                <i class="bi bi-people text-primary"></i>
+                Assigned Workers
+            </h6>
+            {% for assignment in assignments %}
+            <div class="d-flex align-items-center
+                        justify-content-between
+                        border rounded p-2 mb-2">
+                <div>
+                    <div class="fw-semibold" style="font-size:13px;">
+                        {{ assignment.employee.get_full_name }}
+                    </div>
+                    <div class="text-muted" style="font-size:11px;">
+                        {{ assignment.role|default:"Worker" }}
+                        {% if assignment.is_ai_assigned %}
+                        <span class="badge bg-info ms-1">
+                            <i class="bi bi-robot"></i> AI
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% if user.is_hr %}
+                <form method="POST"
+                      action="/projects/{{ project.pk }}/unassign/{{ assignment.id }}/">
+                    {% csrf_token %}
+                    <button type="submit"
+                            class="btn btn-sm btn-outline-danger"
+                            onclick="return confirm('Remove this worker?')">
+                        <i class="bi bi-x"></i>
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+            {% empty %}
+            <div class="empty-state">
+                <i class="bi bi-people"></i>
+                <p>No workers assigned yet.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Tasks -->
+    <div class="col-md-7">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between
+                        align-items-center mb-3">
+                <h6 class="fw-bold mb-0">
+                    <i class="bi bi-list-task text-success"></i> Tasks
+                </h6>
+            </div>
+
+            <!-- Add Task Form -->
+            {% if user.role != 'worker' %}
+            <form method="POST"
+                  action="/projects/{{ project.pk }}/tasks/add/"
+                  class="border rounded p-3 mb-3 bg-light">
+                {% csrf_token %}
+                <div class="row g-2">
+                    <div class="col-md-5">
+                        {{ task_form.title }}
+                    </div>
+                    <div class="col-md-4">
+                        {{ task_form.assigned_to }}
+                    </div>
+                    <div class="col-md-3">
+                        {{ task_form.due_date }}
+                    </div>
+                </div>
+                <div class="mt-2">
+                    <button type="submit" class="btn btn-success btn-sm">
+                        <i class="bi bi-plus"></i> Add Task
+                    </button>
+                </div>
+            </form>
+            {% endif %}
+
+            <!-- Tasks List -->
+            <div class="table-responsive">
+                <table class="table table-sm table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Task</th>
+                            <th>Assigned To</th>
+                            <th>Due Date</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for task in tasks %}
+                        <tr>
+                            <td>{{ task.title }}</td>
+                            <td>
+                                {{ task.assigned_to.get_full_name|default:"—" }}
+                            </td>
+                            <td>
+                                <small>
+                                    {{ task.due_date|default:"—" }}
+                                </small>
+                            </td>
+                            <td>
+                                {% if task.is_completed %}
+                                    <span class="badge bg-success">Done</span>
+                                {% elif task.status == 'in_progress' %}
+                                    <span class="badge bg-primary">
+                                        In Progress
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">
+                                        Pending
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if not task.is_completed %}
+                                <form method="POST"
+                                      action="/projects/{{ project.pk }}/tasks/{{ task.id }}/complete/">
+                                    {% csrf_token %}
+                                    <button type="submit"
+                                            class="btn btn-sm btn-outline-success">
+                                        <i class="bi bi-check"></i> Done
+                                    </button>
+                                </form>
+                                {% else %}
+                                    <span class="text-muted">✓</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted">
+                                No tasks yet
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

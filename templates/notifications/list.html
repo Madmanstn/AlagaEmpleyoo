@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Notifications{% endblock %}
+
+{% block content %}
+
+<!-- Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h5 class="fw-bold mb-0">
+            <i class="bi bi-bell text-primary"></i> Notifications
+        </h5>
+        {% if unread_count > 0 %}
+        <small class="text-muted">
+            {{ unread_count }} unread notification(s)
+        </small>
+        {% endif %}
+    </div>
+    {% if unread_count > 0 %}
+    <a href="/notifications/mark-all-read/"
+       class="btn btn-outline-primary btn-sm">
+        <i class="bi bi-check-all"></i> Mark All as Read
+    </a>
+    {% endif %}
+</div>
+
+<!-- Notifications List -->
+<div class="d-flex flex-column gap-2">
+    {% for notification in notifications %}
+    <div class="stat-card {% if not notification.is_read %}border-start border-primary border-3{% endif %}">
+        <div class="d-flex justify-content-between align-items-start">
+            <div class="d-flex gap-3 align-items-start">
+
+                <!-- Icon -->
+                <div class="stat-icon
+                    {% if notification.notification_type == 'overload' %}bg-danger
+                    {% elif notification.notification_type == 'absent' %}bg-warning
+                    {% elif notification.notification_type == 'ai_assignment' %}bg-info
+                    {% elif notification.notification_type == 'performance' %}bg-purple
+                    {% elif notification.notification_type == 'project' %}bg-success
+                    {% else %}bg-secondary{% endif %}"
+                    style="width:38px; height:38px; font-size:16px; flex-shrink:0;">
+                    {% if notification.notification_type == 'overload' %}
+                        <i class="bi bi-exclamation-triangle"></i>
+                    {% elif notification.notification_type == 'absent' %}
+                        <i class="bi bi-person-x"></i>
+                    {% elif notification.notification_type == 'late' %}
+                        <i class="bi bi-clock"></i>
+                    {% elif notification.notification_type == 'ai_assignment' %}
+                        <i class="bi bi-robot"></i>
+                    {% elif notification.notification_type == 'performance' %}
+                        <i class="bi bi-bar-chart"></i>
+                    {% elif notification.notification_type == 'project' %}
+                        <i class="bi bi-building"></i>
+                    {% else %}
+                        <i class="bi bi-bell"></i>
+                    {% endif %}
+                </div>
+
+                <!-- Content -->
+                <div>
+                    <div class="fw-semibold" style="font-size:14px;">
+                        {{ notification.title }}
+                        {% if not notification.is_read %}
+                        <span class="badge bg-primary ms-1"
+                              style="font-size:10px;">
+                            New
+                        </span>
+                        {% endif %}
+                    </div>
+                    <div class="text-muted mt-1" style="font-size:13px;">
+                        {{ notification.message }}
+                    </div>
+                    <div class="mt-1" style="font-size:11px; color:#9aa0ac;">
+                        <i class="bi bi-clock"></i>
+                        {{ notification.created_at|timesince }} ago
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Actions -->
+            <div class="d-flex gap-2 flex-shrink-0">
+                {% if not notification.is_read %}
+                <a href="/notifications/{{ notification.pk }}/read/"
+                   class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-check"></i> Read
+                </a>
+                {% endif %}
+                {% if notification.link %}
+                <a href="{{ notification.link }}"
+                   class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-arrow-right"></i> View
+                </a>
+                {% endif %}
+                <form method="POST"
+                      action="/notifications/{{ notification.pk }}/delete/">
+                    {% csrf_token %}
+                    <button type="submit"
+                            class="btn btn-sm btn-outline-danger"
+                            onclick="return confirm('Delete this notification?')">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+    {% empty %}
+    <div class="stat-card">
+        <div class="empty-state py-5">
+            <i class="bi bi-bell-slash"></i>
+            <p>No notifications yet.</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% endblock %}
