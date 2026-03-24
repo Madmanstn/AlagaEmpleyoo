@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Add New Worker{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-9">
+        <div class="stat-card">
+            <h5 class="fw-bold mb-4">
+                <i class="bi bi-person-plus text-primary"></i>
+                Add New Worker
+            </h5>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <!-- Personal Info -->
+                <h6 class="fw-bold text-muted mb-3">
+                    Personal Information
+                </h6>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label">First Name</label>
+                        {{ form.first_name }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Last Name</label>
+                        {{ form.last_name }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Username</label>
+                        {{ form.username }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Email</label>
+                        {{ form.email }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Password</label>
+                        {{ form.password }}
+                    </div>
+                </div>
+
+                <!-- Employment Info -->
+                <h6 class="fw-bold text-muted mb-3">
+                    Employment Information
+                </h6>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <label class="form-label">Employee ID</label>
+                        {{ form.employee_id }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Trade</label>
+                        {{ form.trade }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Position</label>
+                        {{ form.position }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Department</label>
+                        {{ form.department }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Date Hired</label>
+                        {{ form.date_hired }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Daily Rate (₱)</label>
+                        {{ form.daily_rate }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">
+                            Years of Experience
+                        </label>
+                        {{ form.years_of_experience }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">License Number</label>
+                        {{ form.license_number }}
+                    </div>
+                </div>
+
+                <!-- Contact Info -->
+                <h6 class="fw-bold text-muted mb-3">
+                    Contact Information
+                </h6>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label">Phone Number</label>
+                        {{ form.phone_number }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Address</label>
+                        {{ form.address }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            Emergency Contact Name
+                        </label>
+                        {{ form.emergency_contact_name }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            Emergency Contact Number
+                        </label>
+                        {{ form.emergency_contact_number }}
+                    </div>
+                </div>
+
+                <!-- Skills -->
+                <h6 class="fw-bold text-muted mb-3">Skills</h6>
+                <div class="border rounded p-3 mb-4">
+                    {{ form.skills }}
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-person-plus"></i> Add Worker
+                    </button>
+                    <a href="/employees/"
+                       class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
