@@ -72,7 +72,10 @@ class EmployeeProfile(models.Model):
         choices=TRADE_CHOICES,
         default='laborer'
     )
-    license_number = models.CharField(max_length=100, blank=True)
+    license_number = models.CharField(
+        max_length=100,
+        blank=True
+    )
     years_of_experience = models.IntegerField(default=0)
     employee_id = models.CharField(max_length=20, unique=True)
     date_hired = models.DateField()
@@ -82,13 +85,23 @@ class EmployeeProfile(models.Model):
         default='active'
     )
     position = models.CharField(max_length=100, blank=True)
-    daily_rate = models.DecimalField(max_digits=8, decimal_places=2, default=0.00)
+    daily_rate = models.DecimalField(
+        max_digits=8,
+        decimal_places=2,
+        default=0.00
+    )
     is_available = models.BooleanField(default=True)
     current_workload_hours = models.FloatField(default=0.0)
     phone_number = models.CharField(max_length=20, blank=True)
     address = models.TextField(blank=True)
-    emergency_contact_name = models.CharField(max_length=100, blank=True)
-    emergency_contact_number = models.CharField(max_length=20, blank=True)
+    emergency_contact_name = models.CharField(
+        max_length=100,
+        blank=True
+    )
+    emergency_contact_number = models.CharField(
+        max_length=20,
+        blank=True
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -98,11 +111,14 @@ class EmployeeProfile(models.Model):
     def get_attendance_rate(self):
         try:
             from apps.attendance.models import AttendanceRecord
-            total = AttendanceRecord.objects.filter(employee=self.user).count()
+            total = AttendanceRecord.objects.filter(
+                employee=self.user
+            ).count()
             if total == 0:
                 return 0
             present = AttendanceRecord.objects.filter(
-                employee=self.user, status='present'
+                employee=self.user,
+                status='present'
             ).count()
             return round((present / total) * 100, 1)
         except Exception:
@@ -111,13 +127,19 @@ class EmployeeProfile(models.Model):
     def get_performance_score(self):
         try:
             from apps.performance.models import SupervisorRating
-            ratings = SupervisorRating.objects.filter(employee=self.user)
+            ratings = SupervisorRating.objects.filter(
+                employee=self.user
+            )
             if not ratings.exists():
                 return 0
             total = sum(r.overall_score for r in ratings)
             return round(total / ratings.count(), 1)
         except Exception:
             return 0
+
+    def get_performance_score_percent(self):
+        score = self.get_performance_score()
+        return round(score * 10, 1)
 
     class Meta:
         ordering = ['user__last_name']

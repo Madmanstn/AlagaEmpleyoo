@@ -1,0 +1,243 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Workers{% endblock %}
+
+{% block content %}
+
+<!-- Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h5 class="fw-bold mb-0">
+            <i class="bi bi-people text-primary"></i> Workers
+        </h5>
+        <small class="text-muted">
+            {{ total_workers }} total workers
+        </small>
+    </div>
+    {% if user.is_hr %}
+    <a href="/employees/add/" class="btn btn-primary">
+        <i class="bi bi-person-plus"></i> Add Worker
+    </a>
+    {% endif %}
+</div>
+
+<!-- Stats -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center gap-3">
+                <div class="stat-icon bg-primary">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+                <div>
+                    <div class="stat-number">{{ total_workers }}</div>
+                    <div class="stat-label">Total Workers</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center gap-3">
+                <div class="stat-icon bg-success">
+                    <i class="bi bi-person-check-fill"></i>
+                </div>
+                <div>
+                    <div class="stat-number">{{ available_count }}</div>
+                    <div class="stat-label">Available</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center gap-3">
+                <div class="stat-icon bg-warning">
+                    <i class="bi bi-person-fill-exclamation"></i>
+                </div>
+                <div>
+                    <div class="stat-number">
+                        {{ total_workers|add:"-"|add:available_count }}
+                    </div>
+                    <div class="stat-label">Assigned</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center gap-3">
+                <div class="stat-icon bg-info">
+                    <i class="bi bi-tools"></i>
+                </div>
+                <div>
+                    <div class="stat-number">
+                        {{ trade_choices|length }}
+                    </div>
+                    <div class="stat-label">Trade Types</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="stat-card mb-3">
+    <form method="GET" class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label fw-semibold">Trade</label>
+            <select name="trade" class="form-control">
+                <option value="">All Trades</option>
+                {% for value, label in trade_choices %}
+                <option value="{{ value }}"
+                    {% if trade_filter == value %}selected{% endif %}>
+                    {{ label }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label fw-semibold">Availability</label>
+            <select name="available" class="form-control">
+                <option value="">All</option>
+                <option value="yes"
+                    {% if request.GET.available == 'yes' %}selected{% endif %}>
+                    Available Only
+                </option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label fw-semibold">Search</label>
+            <input type="text"
+                   name="search"
+                   class="form-control"
+                   placeholder="Search by name..."
+                   value="{{ request.GET.search }}">
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-primary w-100">
+                <i class="bi bi-search"></i> Filter
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Workers Table -->
+<div class="stat-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Worker</th>
+                    <th>Employee ID</th>
+                    <th>Trade</th>
+                    <th>Department</th>
+                    <th>Attendance</th>
+                    <th>Performance</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for profile in profiles %}
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="avatar-placeholder">
+                                {{ profile.user.first_name|first }}
+                                {{ profile.user.last_name|first }}
+                            </div>
+                            <div>
+                                <div class="fw-semibold">
+                                    {{ profile.user.get_full_name }}
+                                </div>
+                                <small class="text-muted">
+                                    {{ profile.position|default:"—" }}
+                                </small>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <code>{{ profile.employee_id }}</code>
+                    </td>
+                    <td>
+                        <span class="badge bg-light text-dark">
+                            {{ profile.get_trade_display }}
+                        </span>
+                    </td>
+                    <td>
+                        {{ profile.department.name|default:"—" }}
+                    </td>
+                    <td>
+                        <div class="d-flex align-items-center gap-1">
+                            <div class="progress"
+                                 style="height:6px; width:60px;">
+                                <div class="progress-bar bg-success"
+                                     data-width="{{ profile.get_attendance_rate }}"
+                                     style="width:0%">
+                                </div>
+                            </div>
+                            <small>{{ profile.get_attendance_rate }}%</small>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="d-flex align-items-center gap-1">
+                            <div class="progress"
+                                 style="height:6px; width:60px;">
+                                <div class="progress-bar bg-warning"
+                                     data-width="{% widthratio profile.get_performance_score 10 100 %}"
+                                     style="width:0%">
+                                </div>
+                            </div>
+                            <small>{{ profile.get_performance_score }}/10</small>
+                        </div>
+                    </td>
+                    <td>
+                        {% if profile.is_available %}
+                            <span class="badge bg-success">Available</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">
+                                Assigned
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="d-flex gap-1">
+                            <a href="/employees/{{ profile.pk }}/"
+                               class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            {% if user.is_hr %}
+                            <a href="/employees/{{ profile.pk }}/edit/"
+                               class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a href="/performance/{{ profile.user.pk }}/rate/"
+                               class="btn btn-sm btn-outline-warning">
+                                <i class="bi bi-star"></i>
+                            </a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8">
+                        <div class="empty-state">
+                            <i class="bi bi-people"></i>
+                            <p>No workers found.</p>
+                            {% if user.is_hr %}
+                            <a href="/employees/add/"
+                               class="btn btn-primary btn-sm mt-2">
+                                Add First Worker
+                            </a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

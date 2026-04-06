@@ -1,0 +1,213 @@
+{% extends 'base.html' %}
+
+{% block page_title %}My Profile{% endblock %}
+
+{% block content %}
+
+<!-- Profile Header -->
+<div class="stat-card mb-4">
+    <div class="d-flex align-items-center gap-3">
+        <div class="avatar-placeholder"
+             style="width:64px; height:64px;
+                    font-size:24px; border-radius:16px;">
+            {{ user.first_name|first }}{{ user.last_name|first }}
+        </div>
+        <div>
+            <h5 class="fw-bold mb-1">
+                {{ user.get_full_name }}
+            </h5>
+            {% if profile %}
+            <div class="d-flex gap-2 flex-wrap">
+                <span class="badge bg-primary">
+                    {{ profile.get_trade_display }}
+                </span>
+                <span class="badge bg-light text-dark">
+                    {{ profile.employee_id }}
+                </span>
+                {% if profile.is_available %}
+                    <span class="badge bg-success">Available</span>
+                {% else %}
+                    <span class="badge bg-warning text-dark">
+                        Assigned
+                    </span>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+        <div class="ms-auto">
+            <a href="/accounts/change-password/"
+               class="btn btn-outline-warning btn-sm">
+                <i class="bi bi-key"></i> Change Password
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Stats -->
+{% if profile %}
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card text-center">
+            <div class="stat-icon bg-success mx-auto mb-2">
+                <i class="bi bi-calendar-check"></i>
+            </div>
+            <div class="stat-number text-success">
+                {{ profile.get_attendance_rate }}%
+            </div>
+            <div class="stat-label">Attendance Rate</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card text-center">
+            <div class="stat-icon bg-warning mx-auto mb-2">
+                <i class="bi bi-star-fill"></i>
+            </div>
+            <div class="stat-number text-warning">
+                {{ profile.get_performance_score }}/10
+            </div>
+            <div class="stat-label">Performance Score</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card text-center">
+            <div class="stat-icon bg-info mx-auto mb-2">
+                <i class="bi bi-briefcase"></i>
+            </div>
+            <div class="stat-number text-info">
+                {{ profile.years_of_experience }}
+            </div>
+            <div class="stat-label">Years Experience</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card text-center">
+            <div class="stat-icon bg-primary mx-auto mb-2">
+                <i class="bi bi-clock"></i>
+            </div>
+            <div class="stat-number text-primary">
+                {{ profile.current_workload_hours }}h
+            </div>
+            <div class="stat-label">Current Workload</div>
+        </div>
+    </div>
+</div>
+
+<!-- Info Cards -->
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="stat-card">
+            <h6 class="fw-bold mb-3">
+                <i class="bi bi-person text-primary"></i>
+                Personal Information
+            </h6>
+            <table class="table table-sm">
+                <tr>
+                    <td class="text-muted">Full Name</td>
+                    <td>
+                        <strong>
+                            {{ user.get_full_name }}
+                        </strong>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="text-muted">Employee ID</td>
+                    <td>
+                        <code>{{ profile.employee_id }}</code>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="text-muted">Trade</td>
+                    <td>{{ profile.get_trade_display }}</td>
+                </tr>
+                <tr>
+                    <td class="text-muted">Position</td>
+                    <td>
+                        {{ profile.position|default:"—" }}
+                    </td>
+                </tr>
+                <tr>
+                    <td class="text-muted">Department</td>
+                    <td>
+                        {{ profile.department.name|default:"—" }}
+                    </td>
+                </tr>
+                <tr>
+                    <td class="text-muted">Date Hired</td>
+                    <td>{{ profile.date_hired }}</td>
+                </tr>
+                <tr>
+                    <td class="text-muted">Daily Rate</td>
+                    <td>₱{{ profile.daily_rate }}</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="stat-card mb-3">
+            <h6 class="fw-bold mb-3">
+                <i class="bi bi-telephone text-success"></i>
+                Contact Information
+            </h6>
+            <table class="table table-sm">
+                <tr>
+                    <td class="text-muted">Phone</td>
+                    <td>
+                        {{ profile.phone_number|default:"—" }}
+                    </td>
+                </tr>
+                <tr>
+                    <td class="text-muted">Email</td>
+                    <td>
+                        {{ user.email|default:"—" }}
+                    </td>
+                </tr>
+                <tr>
+                    <td class="text-muted">Address</td>
+                    <td>
+                        {{ profile.address|default:"—" }}
+                    </td>
+                </tr>
+                <tr>
+                    <td class="text-muted">Emergency</td>
+                    <td>
+                        {{ profile.emergency_contact_name|default:"—" }}
+                        {{ profile.emergency_contact_number }}
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="stat-card">
+            <h6 class="fw-bold mb-3">
+                <i class="bi bi-tools text-warning"></i>
+                My Skills
+            </h6>
+            {% for skill in profile.skills.all %}
+                <span class="badge bg-light text-dark
+                             me-1 mb-1"
+                      style="font-size:12px; padding:6px 10px;">
+                    {{ skill.name }}
+                </span>
+            {% empty %}
+                <span class="text-muted">
+                    No skills added yet.
+                </span>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+{% else %}
+<div class="stat-card">
+    <div class="empty-state">
+        <i class="bi bi-person-x"></i>
+        <p>
+            No profile found.
+            Please contact HR to set up your profile.
+        </p>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

@@ -10,4 +10,5 @@ urlpatterns = [
     path('profile/', views.profile_view, name='profile'),
     path('change-password/', views.change_password_view, name='change_password'),
     path('users/', views.user_list_view, name='user_list'),
+    path('toggle/<int:pk>/', views.toggle_user_view, name='toggle_user'),
 ]

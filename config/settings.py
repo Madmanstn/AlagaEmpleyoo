@@ -51,6 +51,8 @@ INSTALLED_APPS = [
     'apps.ai_assistant',
     'apps.analytics',
     'apps.notifications',
+
+    'apps.workers',
 ]
 
 
@@ -81,6 +83,8 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+
+                'apps.notifications.context_processors.notification_count',
             ],
         },
     },
