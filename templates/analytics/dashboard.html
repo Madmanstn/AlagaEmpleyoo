@@ -4,6 +4,242 @@
 
 {% block content %}
 
+{% if user.role == 'worker' %}
+<!-- ── WORKER DASHBOARD ── -->
+<div class="mb-3">
+    <h5 class="fw-bold">
+        Welcome, {{ user.get_full_name }} 👷
+    </h5>
+    <small class="text-muted">
+        Here's your personal summary
+    </small>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card text-center">
+            <div class="stat-icon bg-success mx-auto mb-2">
+                <i class="bi bi-calendar-check"></i>
+            </div>
+            <div class="stat-number text-success">
+                {% if user.profile %}
+                    {{ user.profile.get_attendance_rate }}%
+                {% else %}
+                    0%
+                {% endif %}
+            </div>
+            <div class="stat-label">Attendance Rate</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card text-center">
+            <div class="stat-icon bg-warning mx-auto mb-2">
+                <i class="bi bi-star-fill"></i>
+            </div>
+            <div class="stat-number text-warning">
+                {% if user.profile %}
+                    {{ user.profile.get_performance_score }}/10
+                {% else %}
+                    0/10
+                {% endif %}
+            </div>
+            <div class="stat-label">Performance Score</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card text-center">
+            <div class="stat-icon bg-primary mx-auto mb-2">
+                <i class="bi bi-list-task"></i>
+            </div>
+            <div class="stat-number text-primary">
+                {{ my_tasks|length }}
+            </div>
+            <div class="stat-label">Pending Tasks</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card text-center">
+            <div class="stat-icon bg-info mx-auto mb-2">
+                <i class="bi bi-building"></i>
+            </div>
+            <div class="stat-number text-info">
+                {% if user.profile.is_available %}
+                    Free
+                {% else %}
+                    Assigned
+                {% endif %}
+            </div>
+            <div class="stat-label">Current Status</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <!-- My Recent Attendance -->
+    <div class="col-md-6">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between
+                        align-items-center mb-3">
+                <h6 class="mb-0 fw-bold">
+                    <i class="bi bi-clock text-primary"></i>
+                    My Recent Attendance
+                </h6>
+                <a href="/my-profile/attendance/"
+                   class="btn btn-sm btn-outline-primary">
+                    View All
+                </a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Date</th>
+                            <th>Time In</th>
+                            <th>Time Out</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in my_recent_attendance %}
+                        <tr>
+                            <td>{{ record.date }}</td>
+                            <td>
+                                {{ record.time_in|time:"h:i A"|default:"—" }}
+                            </td>
+                            <td>
+                                {{ record.time_out|time:"h:i A"|default:"—" }}
+                            </td>
+                            <td>
+                                {% if record.status == 'present' %}
+                                    <span class="badge bg-success">
+                                        Present
+                                    </span>
+                                {% elif record.status == 'late' %}
+                                    <span class="badge bg-warning text-dark">
+                                        Late
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-danger">
+                                        Absent
+                                    </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4"
+                                class="text-center text-muted py-3">
+                                No attendance records yet
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- My Tasks -->
+    <div class="col-md-6">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between
+                        align-items-center mb-3">
+                <h6 class="mb-0 fw-bold">
+                    <i class="bi bi-list-task text-success"></i>
+                    My Tasks
+                </h6>
+                <a href="/my-profile/tasks/"
+                   class="btn btn-sm btn-outline-success">
+                    View All
+                </a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Task</th>
+                            <th>Project</th>
+                            <th>Due Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for task in my_tasks %}
+                        <tr>
+                            <td>{{ task.title }}</td>
+                            <td>
+                                <small class="text-muted">
+                                    {{ task.project.name }}
+                                </small>
+                            </td>
+                            <td>
+                                <small>
+                                    {{ task.due_date|default:"—" }}
+                                </small>
+                            </td>
+                            <td>
+                                {% if task.is_completed %}
+                                    <span class="badge bg-success">
+                                        Done
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">
+                                        Pending
+                                    </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4"
+                                class="text-center text-muted py-3">
+                                No tasks assigned yet
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- My Quick Links -->
+    <div class="col-md-12">
+        <div class="stat-card">
+            <h6 class="fw-bold mb-3">
+                <i class="bi bi-grid text-primary"></i>
+                Quick Links
+            </h6>
+            <div class="d-flex gap-3 flex-wrap">
+                <a href="/my-profile/"
+                   class="btn btn-outline-primary">
+                    <i class="bi bi-person"></i> My Profile
+                </a>
+                <a href="/my-profile/attendance/"
+                   class="btn btn-outline-success">
+                    <i class="bi bi-calendar-check"></i>
+                    My Attendance
+                </a>
+                <a href="/my-profile/performance/"
+                   class="btn btn-outline-warning">
+                    <i class="bi bi-star"></i> My Performance
+                </a>
+                <a href="/my-profile/assignment/"
+                   class="btn btn-outline-info">
+                    <i class="bi bi-building"></i> My Assignment
+                </a>
+                <a href="/my-profile/tasks/"
+                   class="btn btn-outline-secondary">
+                    <i class="bi bi-list-task"></i> My Tasks
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% else %}
+<!-- ── HR MANAGER / SUPERVISOR DASHBOARD ── -->
+
 <!-- Stats Row -->
 <div class="row g-3 mb-4">
     <div class="col-md-3">
@@ -224,7 +460,6 @@
                                 </span>
                             </td>
                             <td>
-                                <!-- ✅ FIXED — was projectassignment_set -->
                                 <span class="badge bg-primary">
                                     {{ project.assignments.count }}
                                 </span>
@@ -360,4 +595,6 @@
     </div>
 
 </div>
+{% endif %}
+
 {% endblock %}

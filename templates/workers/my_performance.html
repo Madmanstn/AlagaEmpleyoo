@@ -1,0 +1,205 @@
+{% extends 'base.html' %}
+
+{% block page_title %}My Performance{% endblock %}
+
+{% block content %}
+
+<!-- Header -->
+<div class="d-flex justify-content-between
+            align-items-center mb-4">
+    <h5 class="fw-bold mb-0">
+        <i class="bi bi-bar-chart text-primary"></i>
+        My Performance
+    </h5>
+</div>
+
+<!-- Score Summary -->
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="stat-card text-center">
+            <div class="stat-icon bg-warning mx-auto mb-2">
+                <i class="bi bi-star-fill"></i>
+            </div>
+            <div class="stat-number text-warning">
+                {{ avg_rating }}/10
+            </div>
+            <div class="stat-label">
+                Average Supervisor Rating
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="stat-card text-center">
+            <div class="stat-icon bg-success mx-auto mb-2">
+                <i class="bi bi-graph-up"></i>
+            </div>
+            <div class="stat-number text-success">
+                {{ avg_kpi }}%
+            </div>
+            <div class="stat-label">Average KPI Score</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+
+    <!-- Supervisor Ratings -->
+    <div class="col-md-6">
+        <div class="stat-card">
+            <h6 class="fw-bold mb-3">
+                <i class="bi bi-star text-warning"></i>
+                My Ratings
+            </h6>
+            {% for rating in ratings %}
+            <div class="border rounded p-3 mb-2">
+                <div class="d-flex justify-content-between mb-2">
+                    <div>
+                        <strong>{{ rating.period }}</strong>
+                        <div class="text-muted"
+                             style="font-size:12px;">
+                            By: {{ rating.supervisor.get_full_name }}
+                        </div>
+                    </div>
+                    <span class="badge bg-warning text-dark fs-6">
+                        {{ rating.overall_score }}/10
+                    </span>
+                </div>
+                <div class="row g-1" style="font-size:12px;">
+                    <div class="col-6">
+                        <span class="text-muted">Efficiency:</span>
+                        <strong>{{ rating.efficiency }}/10</strong>
+                    </div>
+                    <div class="col-6">
+                        <span class="text-muted">Quality:</span>
+                        <strong>{{ rating.quality }}/10</strong>
+                    </div>
+                    <div class="col-6">
+                        <span class="text-muted">
+                            Collaboration:
+                        </span>
+                        <strong>{{ rating.collaboration }}/10</strong>
+                    </div>
+                    <div class="col-6">
+                        <span class="text-muted">Punctuality:</span>
+                        <strong>{{ rating.punctuality }}/10</strong>
+                    </div>
+                    <div class="col-6">
+                        <span class="text-muted">Safety:</span>
+                        <strong>
+                            {{ rating.safety_compliance }}/10
+                        </strong>
+                    </div>
+                </div>
+                {% if rating.comments %}
+                <div class="mt-2 p-2 bg-light rounded"
+                     style="font-size:12px;">
+                    <i class="bi bi-chat-quote text-muted"></i>
+                    {{ rating.comments }}
+                </div>
+                {% endif %}
+            </div>
+            {% empty %}
+            <div class="empty-state">
+                <i class="bi bi-star"></i>
+                <p>No ratings yet.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- KPI Records -->
+    <div class="col-md-6">
+        <div class="stat-card mb-3">
+            <h6 class="fw-bold mb-3">
+                <i class="bi bi-graph-up text-success"></i>
+                My KPI Records
+            </h6>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Period</th>
+                            <th>Completed</th>
+                            <th>Total</th>
+                            <th>Score</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for kpi in kpis %}
+                        <tr>
+                            <td>{{ kpi.period }}</td>
+                            <td>{{ kpi.tasks_completed }}</td>
+                            <td>{{ kpi.tasks_total }}</td>
+                            <td>
+                                <span class="badge bg-success">
+                                    {{ kpi.kpi_score }}%
+                                </span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4"
+                                class="text-center text-muted">
+                                No KPI records yet
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Goals -->
+        <div class="stat-card">
+            <h6 class="fw-bold mb-3">
+                <i class="bi bi-bullseye text-info"></i>
+                My Goals
+            </h6>
+            {% for goal in goals %}
+            <div class="d-flex justify-content-between
+                        align-items-start border rounded
+                        p-2 mb-2">
+                <div>
+                    <div class="fw-semibold"
+                         style="font-size:13px;">
+                        {{ goal.title }}
+                    </div>
+                    <small class="text-muted">
+                        Due: {{ goal.target_date }}
+                    </small>
+                    {% if goal.is_ai_suggested %}
+                    <span class="badge bg-info ms-1"
+                          style="font-size:10px;">
+                        <i class="bi bi-robot"></i> AI
+                    </span>
+                    {% endif %}
+                </div>
+                {% if goal.status == 'achieved' %}
+                    <span class="badge bg-success">
+                        Achieved
+                    </span>
+                {% elif goal.status == 'in_progress' %}
+                    <span class="badge bg-primary">
+                        In Progress
+                    </span>
+                {% elif goal.status == 'missed' %}
+                    <span class="badge bg-danger">
+                        Missed
+                    </span>
+                {% else %}
+                    <span class="badge bg-secondary">
+                        Pending
+                    </span>
+                {% endif %}
+            </div>
+            {% empty %}
+            <div class="empty-state">
+                <i class="bi bi-bullseye"></i>
+                <p>No goals set yet.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}

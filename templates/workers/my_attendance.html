@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+
+{% block page_title %}My Attendance{% endblock %}
+
+{% block content %}
+
+<!-- Monthly Summary -->
+<div class="d-flex justify-content-between
+            align-items-center mb-4">
+    <h5 class="fw-bold mb-0">
+        <i class="bi bi-calendar text-primary"></i>
+        My Attendance — {{ current_month }}
+    </h5>
+</div>
+
+<!-- Stats -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card text-center">
+            <div class="stat-icon bg-primary mx-auto mb-2">
+                <i class="bi bi-calendar-check"></i>
+            </div>
+            <div class="stat-number">{{ total_days }}</div>
+            <div class="stat-label">Total Days</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card text-center">
+            <div class="stat-icon bg-success mx-auto mb-2">
+                <i class="bi bi-check-circle"></i>
+            </div>
+            <div class="stat-number text-success">
+                {{ present_count }}
+            </div>
+            <div class="stat-label">Present</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card text-center">
+            <div class="stat-icon bg-warning mx-auto mb-2">
+                <i class="bi bi-clock"></i>
+            </div>
+            <div class="stat-number text-warning">
+                {{ late_count }}
+            </div>
+            <div class="stat-label">Late</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card text-center">
+            <div class="stat-icon bg-danger mx-auto mb-2">
+                <i class="bi bi-x-circle"></i>
+            </div>
+            <div class="stat-number text-danger">
+                {{ absent_count }}
+            </div>
+            <div class="stat-label">Absent</div>
+        </div>
+    </div>
+</div>
+
+<!-- Attendance Rate -->
+<div class="stat-card mb-4">
+    <div class="d-flex justify-content-between
+                align-items-center mb-2">
+        <h6 class="fw-bold mb-0">
+            Attendance Rate This Month
+        </h6>
+        <strong class="text-success">
+            {{ attendance_rate }}%
+        </strong>
+    </div>
+    <div class="progress" style="height:10px;">
+        <div class="progress-bar bg-success"
+             data-width="{{ attendance_rate }}"
+             style="width:0%">
+        </div>
+    </div>
+</div>
+
+<!-- Attendance Records Table -->
+<div class="stat-card">
+    <h6 class="fw-bold mb-3">
+        <i class="bi bi-list text-primary"></i>
+        Recent Records
+    </h6>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Date</th>
+                    <th>Time In</th>
+                    <th>Time Out</th>
+                    <th>Hours Worked</th>
+                    <th>Status</th>
+                    <th>Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                <tr>
+                    <td>
+                        <strong>{{ record.date }}</strong>
+                    </td>
+                    <td>
+                        {{ record.time_in|time:"h:i A"|default:"—" }}
+                    </td>
+                    <td>
+                        {{ record.time_out|time:"h:i A"|default:"—" }}
+                    </td>
+                    <td>{{ record.hours_worked }}h</td>
+                    <td>
+                        {% if record.status == 'present' %}
+                            <span class="badge bg-success">
+                                Present
+                            </span>
+                        {% elif record.status == 'late' %}
+                            <span class="badge bg-warning text-dark">
+                                Late
+                            </span>
+                        {% elif record.status == 'on_leave' %}
+                            <span class="badge bg-info">
+                                On Leave
+                            </span>
+                        {% elif record.status == 'half_day' %}
+                            <span class="badge bg-secondary">
+                                Half Day
+                            </span>
+                        {% else %}
+                            <span class="badge bg-danger">
+                                Absent
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <small class="text-muted">
+                            {{ record.notes|default:"—" }}
+                        </small>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6">
+                        <div class="empty-state">
+                            <i class="bi bi-calendar-x"></i>
+                            <p>No attendance records yet.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -51,6 +51,8 @@ INSTALLED_APPS = [
     'apps.ai_assistant',
     'apps.analytics',
     'apps.notifications',
+
+    'apps.workers',
 ]
 
 

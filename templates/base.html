@@ -20,45 +20,86 @@
             <small>HR Management</small>
         </div>
 
-        <nav class="sidebar-nav">
-            <a href="/dashboard/"
-               class="nav-item {% if request.path == '/dashboard/' %}active{% endif %}">
-                <i class="bi bi-speedometer2"></i> Dashboard
-            </a>
-            <a href="/employees/"
-               class="nav-item {% if '/employees/' in request.path %}active{% endif %}">
-                <i class="bi bi-people"></i> Workers
-            </a>
-            <a href="/attendance/"
-               class="nav-item {% if '/attendance/' in request.path %}active{% endif %}">
-                <i class="bi bi-clock"></i> Attendance
-            </a>
-            <a href="/performance/"
-               class="nav-item {% if '/performance/' in request.path %}active{% endif %}">
-                <i class="bi bi-bar-chart"></i> Performance
-            </a>
-            <a href="/projects/"
-               class="nav-item {% if '/projects/' in request.path %}active{% endif %}">
-                <i class="bi bi-building"></i> Projects
-            </a>
-            <a href="/ai/"
-               class="nav-item {% if '/ai/' in request.path %}active{% endif %}">
-                <i class="bi bi-robot"></i> AI Assignment
-            </a>
+       <nav class="sidebar-nav">
 
-            <!-- ✅ UPDATED — Notifications with badge -->
-            <a href="/notifications/"
-               class="nav-item {% if '/notifications/' in request.path %}active{% endif %}">
-                <i class="bi bi-bell"></i>
-                <span>Notifications</span>
-                {% if unread_notifications_count > 0 %}
-                <span class="badge bg-danger ms-auto"
-                      style="font-size:10px; margin-left:auto;">
-                    {{ unread_notifications_count }}
-                </span>
-                {% endif %}
-            </a>
-        </nav>
+    <!-- Everyone sees Dashboard -->
+    <a href="/dashboard/"
+       class="nav-item {% if request.path == '/dashboard/' %}active{% endif %}">
+        <i class="bi bi-speedometer2"></i> Dashboard
+    </a>
+
+    {% if user.role == 'worker' %}
+    <!-- ── WORKER LINKS ── -->
+    <a href="/my-profile/"
+       class="nav-item {% if request.path == '/my-profile/' %}active{% endif %}">
+        <i class="bi bi-person"></i> My Profile
+    </a>
+    <a href="/my-profile/attendance/"
+       class="nav-item {% if 'my-profile/attendance' in request.path %}active{% endif %}">
+        <i class="bi bi-clock"></i> My Attendance
+    </a>
+    <a href="/my-profile/performance/"
+       class="nav-item {% if 'my-profile/performance' in request.path %}active{% endif %}">
+        <i class="bi bi-bar-chart"></i> My Performance
+    </a>
+    <a href="/my-profile/assignment/"
+       class="nav-item {% if 'my-profile/assignment' in request.path %}active{% endif %}">
+        <i class="bi bi-building"></i> My Assignment
+    </a>
+    <a href="/my-profile/tasks/"
+       class="nav-item {% if 'my-profile/tasks' in request.path %}active{% endif %}">
+        <i class="bi bi-list-task"></i> My Tasks
+    </a>
+
+    {% else %}
+    <!-- ── HR MANAGER / SUPERVISOR LINKS ── -->
+    <a href="/employees/"
+       class="nav-item {% if '/employees/' in request.path %}active{% endif %}">
+        <i class="bi bi-people"></i> Workers
+    </a>
+    <a href="/attendance/"
+       class="nav-item {% if '/attendance/' in request.path %}active{% endif %}">
+        <i class="bi bi-clock"></i> Attendance
+    </a>
+    <a href="/performance/"
+       class="nav-item {% if '/performance/' in request.path %}active{% endif %}">
+        <i class="bi bi-bar-chart"></i> Performance
+    </a>
+    <a href="/projects/"
+       class="nav-item {% if '/projects/' in request.path %}active{% endif %}">
+        <i class="bi bi-building"></i> Projects
+    </a>
+    <a href="/ai/"
+       class="nav-item {% if '/ai/' in request.path %}active{% endif %}">
+        <i class="bi bi-robot"></i> AI Assignment
+    </a>
+    <a href="/notifications/"
+       class="nav-item {% if '/notifications/' in request.path %}active{% endif %}">
+        <i class="bi bi-bell"></i>
+        <span>Notifications</span>
+        {% if unread_notifications_count > 0 %}
+        <span class="badge bg-danger ms-auto"
+              style="font-size:10px;">
+            {{ unread_notifications_count }}
+        </span>
+        {% endif %}
+    </a>
+
+    {% if user.is_hr %}
+    <!-- ── HR ONLY LINKS ── -->
+    <a href="/accounts/register/"
+       class="nav-item {% if '/accounts/register/' in request.path %}active{% endif %}">
+        <i class="bi bi-person-plus"></i> Add User
+    </a>
+    <a href="/accounts/users/"
+       class="nav-item {% if '/accounts/users/' in request.path %}active{% endif %}">
+        <i class="bi bi-people-fill"></i> Manage Users
+    </a>
+    {% endif %}
+
+    {% endif %}
+
+</nav>
 
         <div class="sidebar-footer">
             <a href="/accounts/profile/" class="nav-item">
