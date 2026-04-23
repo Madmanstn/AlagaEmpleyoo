@@ -141,7 +141,7 @@ class ProjectAssignment(models.Model):
                 employee=self.employee,
                 is_active=True
             ).count()
-            profile.is_available = active_assignments == 0
+            profile.is_available = active_assignments < 2
             total_hours = ProjectAssignment.objects.filter(
                 employee=self.employee,
                 is_active=True

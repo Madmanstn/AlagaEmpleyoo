@@ -3,19 +3,13 @@ from django.conf import settings
 
 
 def get_ai_client():
-    import anthropic
-    return anthropic.Anthropic(api_key=settings.ANTHROPIC_API_KEY)
+    from groq import Groq
+    return Groq(api_key=settings.GROQ_API_KEY)
 
 
 def assign_employees_to_project(project):
-    """
-    AI analyzes employees and recommends
-    best fits for a project.
-    Returns list of recommendations.
-    """
     from apps.employees.models import EmployeeProfile
 
-    # Gather candidate data
     candidates = []
     profiles = EmployeeProfile.objects.filter(
         is_available=True,
@@ -37,13 +31,10 @@ def assign_employees_to_project(project):
     if not candidates:
         return []
 
-    # Build prompt
     project_data = {
         'name': project.name,
         'phase': project.get_phase_display(),
-        'required_skills': [
-            s.name for s in project.required_skills.all()
-        ],
+        'required_skills': [s.name for s in project.required_skills.all()],
         'priority': project.get_priority_display(),
         'deadline': str(project.deadline) if project.deadline else 'Not set',
     }
@@ -72,11 +63,6 @@ Return ONLY a valid JSON array like this:
     "employee_id": 1,
     "match_score": 87.5,
     "rationale": "Strong mason skills with 92% attendance..."
-  }},
-  {{
-    "employee_id": 2,
-    "match_score": 82.0,
-    "rationale": "Experienced welder with low workload..."
   }}
 ]
 
@@ -85,12 +71,13 @@ Return ONLY the JSON array. No other text.
 
     try:
         client = get_ai_client()
-        response = client.messages.create(
-            model='claude-sonnet-4-20250514',
+        response = client.chat.completions.create(
+            model='llama-3.3-70b-versatile',
+            messages=[{'role': 'user', 'content': prompt}],
             max_tokens=1000,
-            messages=[{'role': 'user', 'content': prompt}]
         )
-        result = response.content[0].text.strip()
+        result = response.choices[0].message.content.strip()
+        result = result.replace('```json', '').replace('```', '').strip()
         recommendations = json.loads(result)
         return recommendations
     except Exception as e:
@@ -99,35 +86,16 @@ Return ONLY the JSON array. No other text.
 
 
 def analyze_employee_performance(employee):
-    """
-    AI analyzes an employee's attendance
-    and performance history.
-    Returns insight text.
-    """
     from apps.attendance.models import AttendanceRecord
     from apps.performance.models import SupervisorRating, KPI
-    from datetime import date
 
-    # Gather data
-    total_attendance = AttendanceRecord.objects.filter(
-        employee=employee
-    ).count()
-    present_count = AttendanceRecord.objects.filter(
-        employee=employee, status='present'
-    ).count()
-    late_count = AttendanceRecord.objects.filter(
-        employee=employee, status='late'
-    ).count()
-    absent_count = AttendanceRecord.objects.filter(
-        employee=employee, status='absent'
-    ).count()
+    total_attendance = AttendanceRecord.objects.filter(employee=employee).count()
+    present_count = AttendanceRecord.objects.filter(employee=employee, status='present').count()
+    late_count = AttendanceRecord.objects.filter(employee=employee, status='late').count()
+    absent_count = AttendanceRecord.objects.filter(employee=employee, status='absent').count()
 
-    ratings = SupervisorRating.objects.filter(
-        employee=employee
-    ).order_by('-created_at')[:5]
-    kpis = KPI.objects.filter(
-        employee=employee
-    ).order_by('-created_at')[:5]
+    ratings = SupervisorRating.objects.filter(employee=employee).order_by('-created_at')[:5]
+    kpis = KPI.objects.filter(employee=employee).order_by('-created_at')[:5]
 
     ratings_data = [
         {
@@ -190,21 +158,17 @@ Keep response under 150 words.
 
     try:
         client = get_ai_client()
-        response = client.messages.create(
-            model='claude-sonnet-4-20250514',
+        response = client.chat.completions.create(
+            model='llama-3.3-70b-versatile',
+            messages=[{'role': 'user', 'content': prompt}],
             max_tokens=500,
-            messages=[{'role': 'user', 'content': prompt}]
         )
-        return response.content[0].text.strip()
+        return response.choices[0].message.content.strip()
     except Exception as e:
         return f"AI analysis unavailable: {str(e)}"
 
 
 def check_workload_balance():
-    """
-    AI checks all workers for overload
-    and underutilization.
-    """
     from apps.employees.models import EmployeeProfile
 
     profiles = EmployeeProfile.objects.filter(
@@ -247,12 +211,13 @@ Return ONLY valid JSON:
 
     try:
         client = get_ai_client()
-        response = client.messages.create(
-            model='claude-sonnet-4-20250514',
+        response = client.chat.completions.create(
+            model='llama-3.3-70b-versatile',
+            messages=[{'role': 'user', 'content': prompt}],
             max_tokens=800,
-            messages=[{'role': 'user', 'content': prompt}]
         )
-        result = response.content[0].text.strip()
+        result = response.choices[0].message.content.strip()
+        result = result.replace('```json', '').replace('```', '').strip()
         return json.loads(result)
     except Exception as e:
         print(f"Workload Check Error: {e}")

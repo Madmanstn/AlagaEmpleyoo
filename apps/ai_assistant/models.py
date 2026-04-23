@@ -22,7 +22,7 @@ class AIAssignmentLog(models.Model):
     )
     match_score = models.FloatField(default=0.0)
     ai_rationale = models.TextField(blank=True)
-    factors_used = models.JSONField(default=True)
+    factors_used = models.JSONField(default=dict)
     status = models.CharField(
         max_length=20,
         choices=STATUS_CHOICES,
@@ -68,7 +68,7 @@ class AIInsight(models.Model):
         blank=True
     )
     content = models.TextField(blank=True)
-    risk_flags = models.JSONField(default=True)
+    risk_flags = models.JSONField(default=dict)
     recommendation = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
