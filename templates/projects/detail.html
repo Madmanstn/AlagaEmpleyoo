@@ -119,30 +119,43 @@
                 </h6>
             </div>
 
-            <!-- Add Task Form -->
-            {% if user.role != 'worker' %}
-            <form method="POST"
-                  action="/projects/{{ project.pk }}/tasks/add/"
-                  class="border rounded p-3 mb-3 bg-light">
-                {% csrf_token %}
-                <div class="row g-2">
-                    <div class="col-md-5">
-                        {{ task_form.title }}
-                    </div>
-                    <div class="col-md-4">
-                        {{ task_form.assigned_to }}
-                    </div>
-                    <div class="col-md-3">
-                        {{ task_form.due_date }}
-                    </div>
-                </div>
-                <div class="mt-2">
-                    <button type="submit" class="btn btn-success btn-sm">
-                        <i class="bi bi-plus"></i> Add Task
-                    </button>
-                </div>
-            </form>
-            {% endif %}
+<!-- Add Task Form -->
+{% if user.role != 'worker' %}
+<form method="POST"
+      action="/projects/{{ project.pk }}/tasks/add/"
+      class="border rounded p-3 mb-3 bg-light">
+    {% csrf_token %}
+
+    <div class="row g-2">
+        <div class="col-md-12">
+            <label class="form-label mb-1"
+                   style="font-size:12px; font-weight:600;">
+                Task Title <span class="text-danger">*</span>
+            </label>
+            {{ task_form.title }}
+        </div>
+        <div class="col-md-6">
+            <label class="form-label mb-1"
+                   style="font-size:12px; font-weight:600;">
+                Assign To (optional)
+            </label>
+            {{ task_form.assigned_to }}
+        </div>
+        <div class="col-md-6">
+            <label class="form-label mb-1"
+                   style="font-size:12px; font-weight:600;">
+                Due Date (optional)
+            </label>
+            {{ task_form.due_date }}
+        </div>
+    </div>
+    <div class="mt-2">
+        <button type="submit" class="btn btn-success btn-sm">
+            <i class="bi bi-plus-circle"></i> Add Task
+        </button>
+    </div>
+</form>
+{% endif %}
 
             <!-- Tasks List -->
             <div class="table-responsive">

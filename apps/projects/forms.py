@@ -51,7 +51,9 @@ class ProjectAssignmentForm(forms.ModelForm):
                 'class': 'form-control',
                 'placeholder': 'e.g. Lead Mason, Electrician'
             }),
-            'estimated_hours': forms.NumberInput(attrs={'class': 'form-control'}),
+            'estimated_hours': forms.NumberInput(attrs={
+                'class': 'form-control'
+            }),
         }
 
     def __init__(self, *args, **kwargs):
@@ -66,20 +68,35 @@ class TaskForm(forms.ModelForm):
     class Meta:
         model = Task
         fields = [
-            'title', 'description', 'assigned_to',
-            'status', 'due_date', 'estimated_hours'
+            'title',
+            'assigned_to',
+            'due_date',
+            'description',
+            'estimated_hours',
+            'status',
         ]
         widgets = {
-            'title': forms.TextInput(attrs={'class': 'form-control'}),
-            'description': forms.Textarea(attrs={
-                'class': 'form-control', 'rows': 2
+            'title': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Enter task title...',
             }),
-            'assigned_to': forms.Select(attrs={'class': 'form-control'}),
-            'status': forms.Select(attrs={'class': 'form-control'}),
+            'assigned_to': forms.Select(attrs={
+                'class': 'form-control',
+            }),
             'due_date': forms.DateInput(attrs={
-                'class': 'form-control', 'type': 'date'
+                'class': 'form-control',
+                'type': 'date',
             }),
-            'estimated_hours': forms.NumberInput(attrs={'class': 'form-control'}),
+            'description': forms.Textarea(attrs={
+                'class': 'form-control',
+                'rows': 2,
+            }),
+            'estimated_hours': forms.NumberInput(attrs={
+                'class': 'form-control',
+            }),
+            'status': forms.Select(attrs={
+                'class': 'form-control',
+            }),
         }
 
     def __init__(self, project=None, *args, **kwargs):
@@ -88,7 +105,19 @@ class TaskForm(forms.ModelForm):
             assigned_ids = project.assignments.filter(
                 is_active=True
             ).values_list('employee_id', flat=True)
+
             self.fields['assigned_to'].queryset = User.objects.filter(
                 id__in=assigned_ids
             )
+        else:
+            self.fields['assigned_to'].queryset = User.objects.filter(
+                role='worker'
+            )
+
+        # ✅ Make these fields optional
         self.fields['assigned_to'].empty_label = '-- Select Worker --'
+        self.fields['assigned_to'].required = False
+        self.fields['due_date'].required = False
+        self.fields['description'].required = False
+        self.fields['estimated_hours'].required = False
+        self.fields['status'].required = False
