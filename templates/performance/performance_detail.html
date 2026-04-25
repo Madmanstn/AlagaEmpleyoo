@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+
+{% block page_title %}{{ employee.get_full_name }} - Performance{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h5 class="fw-bold mb-0">
+        <i class="bi bi-bar-chart text-primary"></i>
+        {{ employee.get_full_name }}'s Performance
+    </h5>
+    <a href="/performance/" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i> Back
+    </a>
+</div>
+
+<!-- Summary Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card text-center">
+            <div class="stat-icon bg-primary mx-auto mb-2">
+                <i class="bi bi-star-fill"></i>
+            </div>
+            <div class="stat-number text-primary">{{ avg_kpi }}/10</div>
+            <div class="stat-label">Avg KPI Score</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card text-center">
+            <div class="stat-icon bg-warning mx-auto mb-2">
+                <i class="bi bi-person-check"></i>
+            </div>
+            <div class="stat-number text-warning">{{ avg_rating }}/10</div>
+            <div class="stat-label">Avg Supervisor Rating</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card text-center">
+            <div class="stat-icon bg-success mx-auto mb-2">
+                <i class="bi bi-list-check"></i>
+            </div>
+            <div class="stat-number text-success">{{ kpis.count }}</div>
+            <div class="stat-label">KPI Records</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card text-center">
+            <div class="stat-icon bg-info mx-auto mb-2">
+                <i class="bi bi-chat-square-text"></i>
+            </div>
+            <div class="stat-number text-info">{{ ratings.count }}</div>
+            <div class="stat-label">Supervisor Ratings</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+
+    <!-- KPI Records -->
+    <div class="col-md-6">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="mb-0 fw-bold">
+                    <i class="bi bi-graph-up text-primary"></i>
+                    KPI Records
+                </h6>
+                <a href="/performance/kpi/{{ employee.pk }}/" class="btn btn-sm btn-outline-primary">
+                    + Add KPI
+                </a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Period</th>
+                            <th>Score</th>
+                            <th>Tasks</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for kpi in kpis %}
+                        <tr>
+                            <td>{{ kpi.period }}</td>
+                            <td>
+                                <span class="badge bg-primary">{{ kpi.kpi_score }}/10</span>
+                            </td>
+                            <td>{{ kpi.tasks_completed }}/{{ kpi.tasks_total }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" class="text-center text-muted py-3">No KPI records yet</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Supervisor Ratings -->
+    <div class="col-md-6">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="mb-0 fw-bold">
+                    <i class="bi bi-star text-warning"></i>
+                    Supervisor Ratings
+                </h6>
+                <a href="/performance/rate/{{ employee.pk }}/" class="btn btn-sm btn-outline-warning">
+                    + Rate
+                </a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Period</th>
+                            <th>Overall</th>
+                            <th>Efficiency</th>
+                            <th>Quality</th>
+                            <th>Safety</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rating in ratings %}
+                        <tr>
+                            <td>{{ rating.period }}</td>
+                            <td><span class="badge bg-warning text-dark">{{ rating.overall_score }}/10</span></td>
+                            <td>{{ rating.efficiency }}/10</td>
+                            <td>{{ rating.quality }}/10</td>
+                            <td>{{ rating.safety_compliance }}/10</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-3">No ratings yet</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Performance Goals -->
+    <div class="col-md-12">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="mb-0 fw-bold">
+                    <i class="bi bi-bullseye text-success"></i>
+                    Performance Goals
+                </h6>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Goal</th>
+                            <th>Target Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for goal in goals %}
+                        <tr>
+                            <td>{{ goal.title }}</td>
+                            <td>{{ goal.target_date|default:"—" }}</td>
+                            <td>
+                                {% if goal.is_achieved %}
+                                    <span class="badge bg-success">Achieved</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">In Progress</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" class="text-center text-muted py-3">No goals set yet</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
