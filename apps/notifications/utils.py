@@ -24,7 +24,7 @@ def notify_overload(employee, sender=None):
         title='Workload Alert',
         message=f'Your current workload has exceeded 40 hours. Please inform your supervisor.',
         notification_type='overload',
-        link='/my-assignment/',
+        link='/my-profile/assignment/',
         sender=sender,
     )
     # Also notify HR managers
@@ -72,6 +72,6 @@ def notify_worker_assigned(employee, project_name, sender=None):
         title='New Project Assignment',
         message=f'You have been assigned to {project_name}.',
         notification_type='project',
-        link='/my-assignment/',
+        link='/my-profile/assignment/',
         sender=sender,
     )
