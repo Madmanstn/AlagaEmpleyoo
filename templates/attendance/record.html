@@ -4,7 +4,6 @@
 
 {% block content %}
 
-<!-- Summary Cards -->
 <div class="row g-3 mb-4">
     <div class="col-md-3">
         <div class="stat-card">
@@ -60,7 +59,6 @@
     </div>
 </div>
 
-<!-- Actions -->
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h6 class="mb-0 fw-bold">
         Today's Attendance — {{ today }}
@@ -75,7 +73,6 @@
     </div>
 </div>
 
-<!-- Attendance Table -->
 <div class="stat-card">
     <div class="table-responsive">
         <table class="table table-hover align-middle">
@@ -101,7 +98,13 @@
                     <td>
                         {{ record.time_out|time:"h:i A"|default:"--" }}
                     </td>
-                    <td>{{ record.hours_worked }} hrs</td>
+                    <td>
+                        {% if record.time_in and not record.time_out %}
+                            <span class="live-timer" data-timein="{{ record.time_in.isoformat }}">0h 0m</span>
+                        {% else %}
+                            {{ record.hours_worked }} hrs
+                        {% endif %}
+                    </td>
                     <td>
                         {% if record.status == 'present' %}
                             <span class="badge bg-success">Present</span>
@@ -139,4 +142,21 @@
         </table>
     </div>
 </div>
+
+<script>
+function updateTimers() {
+    document.querySelectorAll('.live-timer').forEach(function(el) {
+        var timeIn = new Date(el.getAttribute('data-timein'));
+        var now = new Date();
+        var diff = Math.floor((now - timeIn) / 1000);
+        if (diff < 0) diff = 0;
+        var hours = Math.floor(diff / 3600);
+        var minutes = Math.floor((diff % 3600) / 60);
+        el.textContent = hours + 'h ' + minutes + 'm';
+    });
+}
+updateTimers();
+setInterval(updateTimers, 60000);
+</script>
+
 {% endblock %}

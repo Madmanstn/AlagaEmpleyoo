@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Time Out{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="stat-card">
+            <h5 class="fw-bold mb-4">
+                <i class="bi bi-box-arrow-right text-danger"></i>
+                Record Time Out
+            </h5>
+
+            <div class="mb-3">
+                <div class="text-muted small">Worker</div>
+                <div class="fw-bold fs-5">{{ record.employee.get_full_name }}</div>
+            </div>
+
+            <div class="mb-3">
+                <div class="text-muted small">Time In</div>
+                <div class="fw-bold">{{ record.time_in|time:"h:i A" }}</div>
+            </div>
+
+            <div class="mb-3">
+                <div class="text-muted small">Current Duration</div>
+                <div class="fw-bold fs-4 text-primary">
+                    <span class="live-timer" data-timein="{{ record.time_in.isoformat }}">0h 0m</span>
+                </div>
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label">Notes (optional)</label>
+                    <textarea name="notes" class="form-control" rows="2"
+                              placeholder="Any notes...">{{ record.notes }}</textarea>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-danger w-100">
+                        <i class="bi bi-box-arrow-right"></i> Confirm Time Out
+                    </button>
+                    <a href="/attendance/" class="btn btn-outline-secondary w-100">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function updateTimer() {
+    document.querySelectorAll('.live-timer').forEach(function(el) {
+        var timeIn = new Date(el.getAttribute('data-timein'));
+        var now = new Date();
+        var diff = Math.floor((now - timeIn) / 1000);
+        if (diff < 0) diff = 0;
+        var hours = Math.floor(diff / 3600);
+        var minutes = Math.floor((diff % 3600) / 60);
+        el.textContent = hours + 'h ' + minutes + 'm';
+    });
+}
+updateTimer();
+setInterval(updateTimer, 60000);
+</script>
+
+{% endblock %}

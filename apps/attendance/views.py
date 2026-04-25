@@ -7,18 +7,17 @@ from .models import AttendanceRecord
 from .forms import TimeInForm, TimeOutForm, AttendanceReportForm
 from apps.accounts.models import User
 from apps.employees.models import EmployeeProfile
+import pytz
 
 
 @login_required
 def attendance_view(request):
     today = date.today()
 
-    # Get today's records
     records = AttendanceRecord.objects.filter(
         date=today
     ).select_related('employee').order_by('-time_in')
 
-    # Summary counts
     present = records.filter(status='present').count()
     late = records.filter(status='late').count()
     absent = records.filter(status='absent').count()
@@ -46,7 +45,6 @@ def time_in_view(request):
         try:
             employee = User.objects.get(id=employee_id)
 
-            # Check if already timed in today
             existing = AttendanceRecord.objects.filter(
                 employee=employee,
                 date=today
@@ -59,9 +57,9 @@ def time_in_view(request):
                 )
             else:
                 now = timezone.now()
-                # Determine if late (after 8:00 AM)
-                cutoff = now.replace(hour=8, minute=0, second=0)
-                status = 'late' if now > cutoff else 'present'
+                manila = pytz.timezone('Asia/Manila')
+                local_now = now.astimezone(manila)
+                status = 'late' if local_now.hour > 8 or (local_now.hour == 8 and local_now.minute > 0) else 'present'
 
                 AttendanceRecord.objects.create(
                     employee=employee,
@@ -73,14 +71,13 @@ def time_in_view(request):
                 )
                 messages.success(
                     request,
-                    f'{employee.get_full_name()} timed in at {now.strftime("%I:%M %p")}.'
+                    f'{employee.get_full_name()} timed in at {local_now.strftime("%I:%M %p")}.'
                 )
         except User.DoesNotExist:
             messages.error(request, 'Worker not found.')
 
         return redirect('/attendance/')
 
-    # Get workers who haven't timed in yet today
     timed_in_ids = AttendanceRecord.objects.filter(
         date=today
     ).values_list('employee_id', flat=True)
@@ -109,10 +106,12 @@ def time_out_view(request, record_id):
             record.time_out = timezone.now()
             record.notes = request.POST.get('notes', record.notes)
             record.save()
+            manila = pytz.timezone('Asia/Manila')
+            local_out = record.time_out.astimezone(manila)
             messages.success(
                 request,
                 f'{record.employee.get_full_name()} timed out at '
-                f'{record.time_out.strftime("%I:%M %p")}.'
+                f'{local_out.strftime("%I:%M %p")}.'
             )
         return redirect('/attendance/')
 
@@ -140,7 +139,6 @@ def attendance_report_view(request):
         if status:
             records = records.filter(status=status)
 
-        # Summary
         summary = {
             'total': records.count(),
             'present': records.filter(status='present').count(),
