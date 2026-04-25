@@ -165,4 +165,4 @@ MEDIA_ROOT = BASE_DIR / 'media'
 # ─── DEFAULT PRIMARY KEY ──────────────────────────────
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-GROQ_API_KEY = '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'
+
