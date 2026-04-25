@@ -67,6 +67,17 @@ def employee_detail(request, pk):
     return render(request, 'employees/detail.html', context)
 
 
+import random
+import string
+
+def generate_employee_id():
+    while True:
+        random_part = ''.join(random.choices(string.digits, k=4))
+        emp_id = f'EMP-{random_part}'
+        if not EmployeeProfile.objects.filter(employee_id=emp_id).exists():
+            return emp_id
+
+
 @login_required
 def employee_create(request):
     if not request.user.is_hr():
@@ -89,6 +100,7 @@ def employee_create(request):
             )
             profile = form.save(commit=False)
             profile.user = user
+            profile.employee_id = generate_employee_id()
             profile.save()
             form.save_m2m()
             messages.success(

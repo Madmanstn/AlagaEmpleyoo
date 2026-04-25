@@ -25,7 +25,6 @@ class EmployeeCreateForm(forms.ModelForm):
     class Meta:
         model = EmployeeProfile
         fields = [
-            'employee_id',
             'department',
             'trade',
             'position',
@@ -40,10 +39,6 @@ class EmployeeCreateForm(forms.ModelForm):
             'skills',
         ]
         widgets = {
-            'employee_id': forms.TextInput(attrs={
-                'class': 'form-control',
-                'placeholder': 'e.g. EMP-001'
-            }),
             'department': forms.Select(attrs={
                 'class': 'form-control'
             }),
