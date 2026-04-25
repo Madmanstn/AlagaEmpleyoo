@@ -116,9 +116,9 @@ class EmployeeProfile(models.Model):
             ).count()
             if total == 0:
                 return 0
-            present = AttendanceRecord.objects.filter(
+            present = AttendanceRecord.objects.filter(  
                 employee=self.user,
-                status='present'
+                status__in=['present', 'late']
             ).count()
             return round((present / total) * 100, 1)
         except Exception:
