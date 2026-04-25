@@ -33,11 +33,14 @@ def project_detail(request, pk):
     ).select_related('employee')
     tasks = project.tasks.all().order_by('due_date')
 
+    # ✅ Pass project to TaskForm
+    task_form = TaskForm(project=project)
+
     context = {
         'project': project,
         'assignments': assignments,
         'tasks': tasks,
-        'task_form': TaskForm(project=project),
+        'task_form': task_form,
     }
     return render(request, 'projects/detail.html', context)
 
@@ -130,10 +133,22 @@ def task_create(request, pk):
         if form.is_valid():
             task = form.save(commit=False)
             task.project = project
+            # ✅ Set default status if empty
+            if not task.status:
+                task.status = 'pending'
             task.save()
-            messages.success(request, 'Task added successfully.')
+            messages.success(
+                request,
+                f'Task "{task.title}" added successfully.'
+            )
         else:
-            messages.error(request, 'Please correct the errors.')
+            # ✅ Show exact field errors
+            for field, errors in form.errors.items():
+                for error in errors:
+                    messages.error(
+                        request,
+                        f'{field}: {error}'
+                    )
 
     return redirect(f'/projects/{pk}/')
 
