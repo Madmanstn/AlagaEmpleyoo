@@ -33,7 +33,7 @@ def project_detail(request, pk):
     ).select_related('employee')
     tasks = project.tasks.all().order_by('due_date')
 
-    # ✅ Pass project to TaskForm
+    # Pass project to TaskForm
     task_form = TaskForm(project=project)
 
     context = {

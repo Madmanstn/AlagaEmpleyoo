@@ -1,6 +1,7 @@
 from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
 from datetime import date
+import json
 
 
 @login_required
@@ -53,6 +54,8 @@ def dashboard_view(request):
 
     try:
         from apps.employees.models import EmployeeProfile
+        from apps.projects.models import ProjectAssignment
+
         total_workers = EmployeeProfile.objects.filter(
             employment_status='active'
         ).count()
@@ -71,23 +74,64 @@ def dashboard_view(request):
         top_performers = EmployeeProfile.objects.filter(
             employment_status='active'
         ).select_related('user')[:5]
-    except Exception:
+
+        # ✅ Performance chart data
+        performance_labels = json.dumps([
+            p.user.first_name or p.user.username
+            for p in top_performers
+        ])
+        performance_scores = json.dumps([
+            p.get_performance_score()
+            for p in top_performers
+        ])
+
+        # ✅ Workload — count active assignments per worker
+        all_profiles = EmployeeProfile.objects.filter(
+            employment_status='active'
+        ).select_related('user')[:8]
+
+        workload_labels = json.dumps([
+            p.user.first_name or p.user.username
+            for p in all_profiles
+        ])
+
+        # Count active project assignments per worker
+        workload_data = []
+        for p in all_profiles:
+            assignment_count = ProjectAssignment.objects.filter(
+                employee=p.user,
+                is_active=True
+            ).count()
+            workload_data.append(assignment_count)
+
+        workload_hours = json.dumps(workload_data)
+
+    except Exception as e:
+        print(f"Error: {e}")
         total_workers = available_workers = overloaded_workers = 0
         available_workers_list = []
         top_performers = []
+        performance_labels = json.dumps([])
+        performance_scores = json.dumps([])
+        workload_labels = json.dumps([])
+        workload_hours = json.dumps([])
 
     try:
         from apps.projects.models import Project
+        from apps.ai_assistant.models import AIAssignmentLog
         active_projects = Project.objects.filter(
             status='active'
         ).count()
-        # ✅ Fixed — use 'assignments' not 'projectassignment_set'
         active_projects_list = Project.objects.filter(
             status='active'
         ).prefetch_related('assignments')[:5]
+        ai_recommendations = AIAssignmentLog.objects.filter(
+            status='pending'
+        ).count()
     except Exception:
         active_projects = 0
         active_projects_list = []
+        ai_recommendations = 0
 
     return render(request, 'analytics/dashboard.html', {
         'total_workers': total_workers,
@@ -102,4 +146,9 @@ def dashboard_view(request):
         'recent_attendance': recent_attendance,
         'top_performers': top_performers,
         'avg_performance': 0,
+        'ai_recommendations': ai_recommendations,
+        'performance_labels': performance_labels,
+        'performance_scores': performance_scores,
+        'workload_labels': workload_labels,
+        'workload_hours': workload_hours,
     })
