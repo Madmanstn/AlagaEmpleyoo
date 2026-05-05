@@ -50,6 +50,15 @@
        class="nav-item {% if 'my-profile/tasks' in request.path %}active{% endif %}">
         <i class="bi bi-list-task"></i> My Tasks
     </a>
+    <a href="/attendance/leave/"
+    class="nav-item {% if '/attendance/leave/' in request.path %}active{% endif %}">
+        <i class="bi bi-calendar-x"></i> Request Leave
+    </a>
+    <a href="/attendance/my-leaves/"    
+    class="nav-item {% if 'my-leaves' in request.path %}active{% endif %}">
+        <i class="bi bi-calendar-check"></i> My Leaves
+    </a>
+
 
     {% else %}
     <!-- ── HR MANAGER / SUPERVISOR LINKS ── -->
@@ -73,6 +82,18 @@
        class="nav-item {% if '/ai/' in request.path %}active{% endif %}">
         <i class="bi bi-robot"></i> AI Assignment
     </a>
+    
+    <a href="/attendance/leaves/"
+    class="nav-item {% if '/attendance/leaves' in request.path %}active{% endif %}">
+        <i class="bi bi-calendar-x"></i> Leave Requests
+        {% if pending_leaves_count > 0 %}
+        <span class="badge bg-warning text-dark ms-auto"
+            style="font-size:10px;">
+            {{ pending_leaves_count }}
+        </span>
+        {% endif %}
+    </a>
+    
     <a href="/notifications/"
        class="nav-item {% if '/notifications/' in request.path %}active{% endif %}">
         <i class="bi bi-bell"></i>

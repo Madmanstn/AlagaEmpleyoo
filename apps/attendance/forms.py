@@ -1,5 +1,5 @@
 from django import forms
-from .models import AttendanceRecord
+from .models import AttendanceRecord, LeaveRequest
 
 
 class TimeInForm(forms.ModelForm):
@@ -53,7 +53,55 @@ class AttendanceReportForm(forms.Form):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         from apps.accounts.models import User
-        employees = User.objects.filter(role='worker').order_by('last_name')
+        employees = User.objects.filter(
+            role='worker'
+        ).order_by('last_name')
         self.fields['employee'].choices = [('', 'All Workers')] + [
             (e.id, e.get_full_name()) for e in employees
         ]
+
+
+# ─── LEAVE REQUEST FORMS ──────────────────────────
+class LeaveRequestForm(forms.ModelForm):
+    class Meta:
+        model = LeaveRequest
+        fields = [
+            'leave_type',
+            'start_date',
+            'end_date',
+            'reason',
+        ]
+        widgets = {
+            'leave_type': forms.Select(attrs={
+                'class': 'form-control'
+            }),
+            'start_date': forms.DateInput(attrs={
+                'class': 'form-control',
+                'type': 'date'
+            }),
+            'end_date': forms.DateInput(attrs={
+                'class': 'form-control',
+                'type': 'date'
+            }),
+            'reason': forms.Textarea(attrs={
+                'class': 'form-control',
+                'rows': 3,
+                'placeholder': 'Reason for leave request...'
+            }),
+        }
+
+
+class LeaveReviewForm(forms.ModelForm):
+    class Meta:
+        model = LeaveRequest
+        fields = ['status', 'review_notes']
+        widgets = {
+            'status': forms.Select(attrs={
+                'class': 'form-control'
+            }),
+            'review_notes': forms.Textarea(attrs={
+                'class': 'form-control',
+                'rows': 2,
+                'placeholder': 'Optional notes...'
+            }),
+        }

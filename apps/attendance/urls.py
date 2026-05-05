@@ -8,4 +8,10 @@ urlpatterns = [
     path('time-in/', views.time_in_view, name='time_in'),
     path('time-out/<int:record_id>/', views.time_out_view, name='time_out'),
     path('report/', views.attendance_report_view, name='report'),
+
+    # ─── Leave Request URLs ───────────────────────
+    path('leave/', views.leave_request_create, name='leave_request'),
+    path('my-leaves/', views.my_leave_requests, name='my_leaves'),
+    path('leaves/', views.leave_list, name='leave_list'),
+    path('leaves/<int:pk>/review/', views.leave_review, name='leave_review'),
 ]

@@ -36,7 +36,6 @@ class AttendanceRecord(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
-
     class Meta:
         ordering = ['-date', '-time_in']
         unique_together = ['employee', 'date']
@@ -56,3 +55,61 @@ class AttendanceRecord(models.Model):
         if self.time_in:
             return self.time_in.hour >= 8 and self.time_in.minute > 0
         return False
+
+
+# ─── LEAVE REQUEST ────────────────────────────────
+class LeaveRequest(models.Model):
+
+    STATUS_CHOICES = [
+        ('pending', 'Pending'),
+        ('approved', 'Approved'),
+        ('denied', 'Denied'),
+    ]
+
+    LEAVE_TYPE_CHOICES = [
+        ('sick', 'Sick Leave'),
+        ('vacation', 'Vacation Leave'),
+        ('emergency', 'Emergency Leave'),
+        ('personal', 'Personal Leave'),
+        ('other', 'Other'),
+    ]
+
+    employee = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='leave_requests'
+    )
+    leave_type = models.CharField(
+        max_length=20,
+        choices=LEAVE_TYPE_CHOICES,
+        default='personal'
+    )
+    start_date = models.DateField()
+    end_date = models.DateField()
+    reason = models.TextField()
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='pending'
+    )
+    reviewed_by = models.ForeignKey(
+        User,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name='reviewed_leaves'
+    )
+    review_notes = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.employee.get_full_name()} - {self.leave_type} ({self.status})"
+
+    @property
+    def total_days(self):
+        delta = self.end_date - self.start_date
+        return delta.days + 1

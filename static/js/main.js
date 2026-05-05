@@ -8,16 +8,13 @@ console.log('AlagaEmpleyo loaded.');
 // ═══════════════════════════════════════════════
 
 document.addEventListener('DOMContentLoaded', function () {
-
-    // ─── PROGRESS BARS ────────────────────────────
+    // Progress bars
     document.querySelectorAll('.progress-bar[data-width]').forEach(function (bar) {
         var width = bar.getAttribute('data-width');
-        if (width) {
-            bar.style.width = parseFloat(width) + '%';
-        }
+        if (width) bar.style.width = parseFloat(width) + '%';
     });
 
-    // ─── AUTO DISMISS ALERTS ──────────────────────
+    // Auto dismiss alerts
     setTimeout(function () {
         document.querySelectorAll('.alert-dismissible').forEach(function (alert) {
             try {
@@ -27,29 +24,10 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }, 4000);
 
-    // ─── CONFIRM BEFORE DELETE/REMOVE ─────────────
-    document.querySelectorAll('[data-confirm]').forEach(function (btn) {
-        btn.addEventListener('click', function (e) {
-            var msg = this.getAttribute('data-confirm');
-            if (!confirm(msg)) {
-                e.preventDefault();
-            }
-        });
-    });
-
-    // ─── ACTIVE NAV HIGHLIGHT ─────────────────────
-    var currentPath = window.location.pathname;
-    document.querySelectorAll('.nav-item').forEach(function (item) {
-        var href = item.getAttribute('href');
-        if (href && href === currentPath) {
-            item.classList.add('active');
-        }
-    });
-
-    // ─── DASHBOARD CHARTS ─────────────────────────
+    // ✅ Initialize all charts
     initAttendanceChart();
     initPerformanceChart();
-
+    initWorkloadChart();  // ← make sure this is here
 });
 
 
@@ -201,48 +179,80 @@ function initWorkloadChart() {
     var labels = JSON.parse(canvas.getAttribute('data-labels') || '[]');
     var hours = JSON.parse(canvas.getAttribute('data-hours') || '[]');
 
-    // If all zeros, don't render
     var total = hours.reduce(function(a, b) { return a + b; }, 0);
-    if (total === 0) {
-        var parent = canvas.parentElement;
-        parent.innerHTML = '<div class="empty-state"><i class="bi bi-people"></i><p>No active assignments yet</p></div>';
+
+    if (total === 0 || labels.length === 0) {
+        canvas.parentElement.innerHTML =
+            '<div class="text-center py-4 text-muted">' +
+            '<i class="bi bi-people" style="font-size:2rem;opacity:0.3;"></i>' +
+            '<p class="mt-2 mb-0" style="font-size:13px;">No active assignments yet</p>' +
+            '</div>';
         return;
     }
 
+    // ✅ Destroy existing chart if any
+    if (window.workloadChartInstance) {
+        window.workloadChartInstance.destroy();
+    }
+
     var ctx = canvas.getContext('2d');
-    new Chart(ctx, {
+    window.workloadChartInstance = new Chart(ctx, {
         type: 'bar',
         data: {
             labels: labels,
             datasets: [{
-                label: 'Active Assignments',
+                label: 'Active Projects',
                 data: hours,
-                backgroundColor: hours.map(function(h) {
-                    return h >= 3
-                        ? 'rgba(220, 53, 69, 0.7)'
-                        : 'rgba(13, 110, 253, 0.7)';
-                }),
-                borderColor: hours.map(function(h) {
-                    return h >= 3 ? '#dc3545' : '#0d6efd';
-                }),
+                backgroundColor: [
+                    '#4fc3f7',
+                    '#4fc3f7',
+                    '#ff7043',
+                    '#4fc3f7',
+                    '#ff7043',
+                    '#4fc3f7',
+                    '#4fc3f7',
+                ],
+                borderColor: [
+                    '#0288d1',
+                    '#0288d1',
+                    '#e64a19',
+                    '#0288d1',
+                    '#e64a19',
+                    '#0288d1',
+                    '#0288d1',
+                ],
                 borderWidth: 2,
-                borderRadius: 6,
+                borderRadius: 4,
+                borderSkipped: false,
             }]
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
+            animation: {
+                duration: 800,
+            },
             scales: {
                 y: {
                     beginAtZero: true,
+                    min: 0,
+                    max: Math.max.apply(null, hours) + 1,
                     ticks: {
                         stepSize: 1,
-                        font: { size: 11 }
+                        font: { size: 11 },
+                        callback: function(value) {
+                            if (Number.isInteger(value)) return value;
+                        }
                     },
-                    grid: { color: 'rgba(0,0,0,0.05)' }
+                    grid: {
+                        color: 'rgba(0,0,0,0.05)'
+                    }
                 },
                 x: {
-                    ticks: { font: { size: 10 } },
+                    ticks: {
+                        font: { size: 10 },
+                        maxRotation: 45,
+                    },
                     grid: { display: false }
                 }
             },
@@ -251,8 +261,7 @@ function initWorkloadChart() {
                 tooltip: {
                     callbacks: {
                         label: function(context) {
-                            var h = context.parsed.y;
-                            return h + ' active assignment(s)';
+                            return context.parsed.y + ' project(s)';
                         }
                     }
                 }

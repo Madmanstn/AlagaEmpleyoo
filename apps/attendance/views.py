@@ -2,15 +2,22 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.utils import timezone
-from datetime import date, datetime
-from .models import AttendanceRecord
-from .forms import TimeInForm, TimeOutForm, AttendanceReportForm
+from datetime import date, timedelta
+from .models import AttendanceRecord, LeaveRequest
+from .forms import (
+    TimeInForm, TimeOutForm,
+    AttendanceReportForm,
+    LeaveRequestForm, LeaveReviewForm
+)
 from apps.accounts.models import User
 from apps.employees.models import EmployeeProfile
+from apps.accounts.decorators import not_worker, supervisor_required
 import pytz
 
 
+# ─── ATTENDANCE LIST ──────────────────────────────
 @login_required
+@not_worker
 def attendance_view(request):
     today = date.today()
 
@@ -34,7 +41,9 @@ def attendance_view(request):
     return render(request, 'attendance/record.html', context)
 
 
+# ─── TIME IN ──────────────────────────────────────
 @login_required
+@supervisor_required
 def time_in_view(request):
     today = date.today()
 
@@ -59,7 +68,10 @@ def time_in_view(request):
                 now = timezone.now()
                 manila = pytz.timezone('Asia/Manila')
                 local_now = now.astimezone(manila)
-                status = 'late' if local_now.hour > 8 or (local_now.hour == 8 and local_now.minute > 0) else 'present'
+                status = 'late' if (
+                    local_now.hour > 8 or
+                    (local_now.hour == 8 and local_now.minute > 0)
+                ) else 'present'
 
                 AttendanceRecord.objects.create(
                     employee=employee,
@@ -71,7 +83,8 @@ def time_in_view(request):
                 )
                 messages.success(
                     request,
-                    f'{employee.get_full_name()} timed in at {local_now.strftime("%I:%M %p")}.'
+                    f'{employee.get_full_name()} timed in at '
+                    f'{local_now.strftime("%I:%M %p")}.'
                 )
         except User.DoesNotExist:
             messages.error(request, 'Worker not found.')
@@ -92,7 +105,9 @@ def time_in_view(request):
     })
 
 
+# ─── TIME OUT ─────────────────────────────────────
 @login_required
+@supervisor_required
 def time_out_view(request, record_id):
     record = get_object_or_404(AttendanceRecord, id=record_id)
 
@@ -115,10 +130,16 @@ def time_out_view(request, record_id):
             )
         return redirect('/attendance/')
 
-    return render(request, 'attendance/time_out.html', {'record': record})
+    return render(
+        request,
+        'attendance/time_out.html',
+        {'record': record}
+    )
 
 
+# ─── ATTENDANCE REPORT ────────────────────────────
 @login_required
+@not_worker
 def attendance_report_view(request):
     form = AttendanceReportForm(request.GET or None)
     records = AttendanceRecord.objects.none()
@@ -151,4 +172,164 @@ def attendance_report_view(request):
         'form': form,
         'records': records,
         'summary': summary,
+    })
+
+
+# ─── WORKER SUBMITS LEAVE REQUEST ─────────────────
+@login_required
+def leave_request_create(request):
+    form = LeaveRequestForm(request.POST or None)
+
+    if request.method == 'POST':
+        if form.is_valid():
+            leave = form.save(commit=False)
+            leave.employee = request.user
+            leave.save()
+
+            # Notify HR
+            try:
+                from apps.notifications.utils import send_notification
+                hr_managers = User.objects.filter(
+                    role__in=['admin', 'hr_manager']
+                )
+                for hr in hr_managers:
+                    send_notification(
+                        recipient=hr,
+                        title=f'Leave Request: {request.user.get_full_name()}',
+                        message=(
+                            f'{request.user.get_full_name()} submitted a '
+                            f'{leave.get_leave_type_display()} request '
+                            f'from {leave.start_date} to {leave.end_date}.'
+                        ),
+                        notification_type='general',
+                        link='/attendance/leaves/',
+                        sender=request.user
+                    )
+            except Exception:
+                pass
+
+            messages.success(
+                request,
+                'Leave request submitted successfully. '
+                'HR will review your request.'
+            )
+            return redirect('/attendance/my-leaves/')
+        else:
+            messages.error(
+                request,
+                'Please correct the errors below.'
+            )
+
+    return render(
+        request,
+        'attendance/leave_request.html',
+        {'form': form}
+    )
+
+
+# ─── WORKER VIEWS OWN LEAVE REQUESTS ──────────────
+@login_required
+def my_leave_requests(request):
+    leaves = LeaveRequest.objects.filter(
+        employee=request.user
+    ).order_by('-created_at')
+
+    context = {
+        'leaves': leaves,
+        'pending_count': leaves.filter(status='pending').count(),
+        'approved_count': leaves.filter(status='approved').count(),
+        'denied_count': leaves.filter(status='denied').count(),
+    }
+    return render(
+        request,
+        'attendance/my_leave.html',
+        context
+    )
+
+
+# ─── HR VIEWS ALL LEAVE REQUESTS ──────────────────
+@login_required
+@not_worker
+def leave_list(request):
+    leaves = LeaveRequest.objects.all().select_related(
+        'employee', 'reviewed_by'
+    ).order_by('-created_at')
+
+    status_filter = request.GET.get('status', '')
+    if status_filter:
+        leaves = leaves.filter(status=status_filter)
+
+    context = {
+        'leaves': leaves,
+        'status_filter': status_filter,
+        'pending_count': LeaveRequest.objects.filter(
+            status='pending'
+        ).count(),
+    }
+    return render(
+        request,
+        'attendance/leave_list.html',
+        context
+    )
+
+
+# ─── HR REVIEWS LEAVE REQUEST ─────────────────────
+@login_required
+@not_worker
+def leave_review(request, pk):
+    leave = get_object_or_404(LeaveRequest, pk=pk)
+    form = LeaveReviewForm(request.POST or None, instance=leave)
+
+    if request.method == 'POST':
+        if form.is_valid():
+            reviewed = form.save(commit=False)
+            reviewed.reviewed_by = request.user
+            reviewed.save()
+
+            # If approved mark attendance as on_leave
+            if reviewed.status == 'approved':
+                current = reviewed.start_date
+                while current <= reviewed.end_date:
+                    AttendanceRecord.objects.get_or_create(
+                        employee=reviewed.employee,
+                        date=current,
+                        defaults={
+                            'status': 'on_leave',
+                            'recorded_by': request.user,
+                        }
+                    )
+                    current += timedelta(days=1)
+
+            # Notify worker
+            try:
+                from apps.notifications.utils import send_notification
+                status_text = reviewed.status
+                send_notification(
+                    recipient=reviewed.employee,
+                    title=f'Leave Request {status_text.capitalize()}',
+                    message=(
+                        f'Your leave request from {reviewed.start_date} '
+                        f'to {reviewed.end_date} has been {status_text}.'
+                    ),
+                    notification_type='general',
+                    link='/attendance/my-leaves/',
+                    sender=request.user
+                )
+            except Exception:
+                pass
+
+            messages.success(
+                request,
+                f'Leave request has been {reviewed.status}.'
+            )
+            return redirect('/attendance/leaves/')
+        else:
+            messages.error(
+                request,
+                'Please correct the errors below.'
+            )
+
+    return render(request, 'attendance/leave_review.html', {
+        'leave': leave,
+        'form': form,
     })

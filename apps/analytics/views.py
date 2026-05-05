@@ -85,25 +85,29 @@ def dashboard_view(request):
             for p in top_performers
         ])
 
-        # ✅ Workload — count active assignments per worker
+        
+        # ✅ Workload — count active project assignments
         all_profiles = EmployeeProfile.objects.filter(
             employment_status='active'
-        ).select_related('user')[:8]
+        ).select_related('user')
 
-        workload_labels = json.dumps([
-            p.user.first_name or p.user.username
-            for p in all_profiles
-        ])
-
-        # Count active project assignments per worker
+        workload_labels = []
         workload_data = []
+
         for p in all_profiles:
-            assignment_count = ProjectAssignment.objects.filter(
+            count = ProjectAssignment.objects.filter(
                 employee=p.user,
                 is_active=True
             ).count()
-            workload_data.append(assignment_count)
+            # ✅ Include ALL workers even with 0 assignments
+            name = p.user.first_name or p.user.username
+            workload_labels.append(name)
+            workload_data.append(count)
 
+        print(f"DEBUG workload_labels: {workload_labels}")
+        print(f"DEBUG workload_data: {workload_data}")
+
+        workload_labels = json.dumps(workload_labels)
         workload_hours = json.dumps(workload_data)
 
     except Exception as e:
