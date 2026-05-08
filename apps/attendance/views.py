@@ -30,6 +30,12 @@ def attendance_view(request):
     absent = records.filter(status='absent').count()
     on_leave = records.filter(status='on_leave').count()
 
+    # ✅ Get workers NOT yet timed in today
+    timed_in_ids = records.values_list('employee_id', flat=True)
+    not_timed_in = User.objects.filter(
+        role='worker'
+    ).exclude(id__in=timed_in_ids)
+
     context = {
         'records': records,
         'today': today,
@@ -37,9 +43,9 @@ def attendance_view(request):
         'late': late,
         'absent': absent,
         'on_leave': on_leave,
+        'not_timed_in': not_timed_in,  # ✅ Add this
     }
     return render(request, 'attendance/record.html', context)
-
 
 # ─── TIME IN ──────────────────────────────────────
 @login_required
@@ -333,3 +339,97 @@ def leave_review(request, pk):
         'leave': leave,
         'form': form,
     })
+
+# ─── MARK SINGLE WORKER ABSENT ────────────────────
+@login_required
+@supervisor_required
+def mark_absent(request, worker_id):
+    if request.method == 'POST':
+        today = date.today()
+        try:
+            worker = User.objects.get(id=worker_id)
+
+            # Check if already has record
+            existing = AttendanceRecord.objects.filter(
+                employee=worker,
+                date=today
+            ).first()
+
+            if existing:
+                messages.warning(
+                    request,
+                    f'{worker.get_full_name()} '
+                    f'already has an attendance record today '
+                    f'({existing.status}).'
+                )
+            else:
+                AttendanceRecord.objects.create(
+                    employee=worker,
+                    date=today,
+                    status='absent',
+                    recorded_by=request.user
+                )
+                messages.success(
+                    request,
+                    f'{worker.get_full_name()} marked as Absent.'
+                )
+        except User.DoesNotExist:
+            messages.error(request, 'Worker not found.')
+
+    return redirect('/attendance/')
+
+
+# ─── MARK ALL NOT TIMED IN AS ABSENT ──────────────
+@login_required
+@supervisor_required
+def mark_absent_all(request):
+    if request.method == 'POST':
+        today = date.today()
+
+        # Get workers who already have records today
+        timed_in_ids = AttendanceRecord.objects.filter(
+            date=today
+        ).values_list('employee_id', flat=True)
+
+        # Get all active workers NOT in the timed-in list
+        absent_workers = User.objects.filter(
+            role='worker'
+        ).exclude(id__in=timed_in_ids)
+
+        count = 0
+        for worker in absent_workers:
+            AttendanceRecord.objects.create(
+                employee=worker,
+                date=today,
+                status='absent',
+                recorded_by=request.user
+            )
+            count += 1
+
+            # Send notification to worker
+            try:
+                from apps.notifications.utils import send_notification
+                send_notification(
+                    recipient=worker,
+                    title='Attendance: Marked Absent',
+                    message=f'You were marked absent on {today}. '
+                            f'Please contact your supervisor if this is incorrect.',
+                    notification_type='absent',
+                    link='/my-profile/attendance/',
+                    sender=request.user
+                )
+            except Exception:
+                pass
+
+        if count > 0:
+            messages.success(
+                request,
+                f'{count} worker(s) marked as Absent for today.'
+            )
+        else:
+            messages.info(
+                request,
+                'All workers already have attendance records for today.'
+            )
+
+    return redirect('/attendance/')

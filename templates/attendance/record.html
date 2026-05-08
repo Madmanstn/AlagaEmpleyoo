@@ -4,6 +4,7 @@
 
 {% block content %}
 
+<!-- Summary Cards -->
 <div class="row g-3 mb-4">
     <div class="col-md-3">
         <div class="stat-card">
@@ -59,20 +60,79 @@
     </div>
 </div>
 
+<!-- Actions -->
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h6 class="mb-0 fw-bold">
         Today's Attendance — {{ today }}
     </h6>
     <div class="d-flex gap-2">
-        <a href="/attendance/time-in/" class="btn btn-success">
+        <a href="/attendance/time-in/" class="btn btn-success btn-sm">
             <i class="bi bi-box-arrow-in-right"></i> Time In
         </a>
-        <a href="/attendance/report/" class="btn btn-outline-primary">
+        <form method="POST" action="/attendance/mark-absent-all/">
+            {% csrf_token %}
+            <button type="submit"
+                    class="btn btn-danger btn-sm"
+                    onclick="return confirm(
+                        'Mark all workers who have not timed in today as Absent?'
+                    )">
+                <i class="bi bi-person-x"></i> Mark Absent
+            </button>
+        </form>
+        <a href="/attendance/report/" class="btn btn-outline-primary btn-sm">
             <i class="bi bi-file-text"></i> View Report
         </a>
     </div>
 </div>
 
+<!-- Not Yet Timed In Section -->
+{% if not_timed_in %}
+<div class="stat-card mb-3 border-danger">
+    <h6 class="fw-bold mb-3 text-danger">
+        <i class="bi bi-person-x"></i>
+        Not Yet Timed In ({{ not_timed_in|length }})
+    </h6>
+    <div class="table-responsive">
+        <table class="table table-sm table-hover">
+            <thead class="table-light">
+                <tr>
+                    <th>Worker</th>
+                    <th>Trade</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for worker in not_timed_in %}
+                <tr>
+                    <td>
+                        <strong>{{ worker.get_full_name }}</strong>
+                    </td>
+                    <td>
+                        {% if worker.profile %}
+                        <span class="badge bg-light text-dark">
+                            {{ worker.profile.get_trade_display }}
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <form method="POST"
+                              action="/attendance/mark-absent/{{ worker.id }}/">
+                            {% csrf_token %}
+                            <button type="submit"
+                                    class="btn btn-sm btn-outline-danger">
+                                <i class="bi bi-person-x"></i> Mark Absent
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<!-- Attendance Table -->
 <div class="stat-card">
     <div class="table-responsive">
         <table class="table table-hover align-middle">
@@ -98,18 +158,12 @@
                     <td>
                         {{ record.time_out|time:"h:i A"|default:"--" }}
                     </td>
-                    <td>
-                        {% if record.time_in and not record.time_out %}
-                            <span class="live-timer" data-timein="{{ record.time_in.isoformat }}">0h 0m</span>
-                        {% else %}
-                            {{ record.hours_worked }} hrs
-                        {% endif %}
-                    </td>
+                    <td>{{ record.hours_worked }}h</td>
                     <td>
                         {% if record.status == 'present' %}
                             <span class="badge bg-success">Present</span>
                         {% elif record.status == 'late' %}
-                            <span class="badge bg-warning">Late</span>
+                            <span class="badge bg-warning text-dark">Late</span>
                         {% elif record.status == 'absent' %}
                             <span class="badge bg-danger">Absent</span>
                         {% elif record.status == 'on_leave' %}
@@ -119,13 +173,17 @@
                         {% endif %}
                     </td>
                     <td>
-                        {% if not record.time_out %}
-                        <a href="/attendance/time-out/{{ record.id }}/"
-                           class="btn btn-sm btn-outline-danger">
-                            <i class="bi bi-box-arrow-right"></i> Time Out
-                        </a>
+                        {% if record.status != 'absent' and record.status != 'on_leave' %}
+                            {% if not record.time_out %}
+                            <a href="/attendance/time-out/{{ record.id }}/"
+                               class="btn btn-sm btn-outline-danger">
+                                <i class="bi bi-box-arrow-right"></i> Time Out
+                            </a>
+                            {% else %}
+                                <span class="text-muted small">Completed</span>
+                            {% endif %}
                         {% else %}
-                            <span class="text-muted">Done</span>
+                            <span class="text-muted small">—</span>
                         {% endif %}
                     </td>
                 </tr>
@@ -142,21 +200,5 @@
         </table>
     </div>
 </div>
-
-<script>
-function updateTimers() {
-    document.querySelectorAll('.live-timer').forEach(function(el) {
-        var timeIn = new Date(el.getAttribute('data-timein'));
-        var now = new Date();
-        var diff = Math.floor((now - timeIn) / 1000);
-        if (diff < 0) diff = 0;
-        var hours = Math.floor(diff / 3600);
-        var minutes = Math.floor((diff % 3600) / 60);
-        el.textContent = hours + 'h ' + minutes + 'm';
-    });
-}
-updateTimers();
-setInterval(updateTimers, 60000);
-</script>
 
 {% endblock %}
