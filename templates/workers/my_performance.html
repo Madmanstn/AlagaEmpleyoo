@@ -5,8 +5,7 @@
 {% block content %}
 
 <!-- Header -->
-<div class="d-flex justify-content-between
-            align-items-center mb-4">
+<div class="d-flex justify-content-between align-items-center mb-4">
     <h5 class="fw-bold mb-0">
         <i class="bi bi-bar-chart text-primary"></i>
         My Performance
@@ -20,12 +19,8 @@
             <div class="stat-icon bg-warning mx-auto mb-2">
                 <i class="bi bi-star-fill"></i>
             </div>
-            <div class="stat-number text-warning">
-                {{ avg_rating }}/10
-            </div>
-            <div class="stat-label">
-                Average Supervisor Rating
-            </div>
+            <div class="stat-number text-warning">{{ avg_rating }}/10</div>
+            <div class="stat-label">Average Supervisor Rating</div>
         </div>
     </div>
     <div class="col-md-6">
@@ -33,13 +28,75 @@
             <div class="stat-icon bg-success mx-auto mb-2">
                 <i class="bi bi-graph-up"></i>
             </div>
-            <div class="stat-number text-success">
-                {{ avg_kpi }}%
-            </div>
+            <div class="stat-number text-success">{{ avg_kpi }}%</div>
             <div class="stat-label">Average KPI Score</div>
         </div>
     </div>
 </div>
+
+<!-- KPI Donut Charts -->
+{% if kpis %}
+<div class="stat-card mb-4">
+    <h6 class="fw-bold mb-1">
+        <i class="bi bi-pie-chart text-primary"></i>
+        My KPI Breakdown
+        <small class="text-muted fw-normal ms-1">(latest period: {{ kpis.0.period }})</small>
+    </h6>
+    <p class="text-muted mb-3" style="font-size:12px;">
+        Employee Performance KPIs Analysis
+    </p>
+    <div class="row g-3 justify-content-center text-center">
+
+        <div class="col-6 col-md-2">
+            <canvas id="chartProductivity" width="110" height="110"></canvas>
+            <div class="mt-2" style="font-size:12px;">
+                <span class="fw-semibold">Productivity</span>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <canvas id="chartEfficiency" width="110" height="110"></canvas>
+            <div class="mt-2" style="font-size:12px;">
+                <span class="fw-semibold">Efficiency</span>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <canvas id="chartAttendance" width="110" height="110"></canvas>
+            <div class="mt-2" style="font-size:12px;">
+                <span class="fw-semibold">Attendance Rate</span>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <canvas id="chartQuality" width="110" height="110"></canvas>
+            <div class="mt-2" style="font-size:12px;">
+                <span class="fw-semibold">Quality of Work</span>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <canvas id="chartCollaboration" width="110" height="110"></canvas>
+            <div class="mt-2" style="font-size:12px;">
+                <span class="fw-semibold">Team Collaboration</span>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <canvas id="chartSafety" width="110" height="110"></canvas>
+            <div class="mt-2" style="font-size:12px;">
+                <span class="fw-semibold">Safety Compliance</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Legend -->
+    <div class="d-flex flex-wrap justify-content-center gap-3 mt-3" style="font-size:12px;">
+        <span><span style="display:inline-block;width:12px;height:12px;background:#4361ee;border-radius:2px;"></span> Productivity</span>
+        <span><span style="display:inline-block;width:12px;height:12px;background:#f77f00;border-radius:2px;"></span> Efficiency</span>
+        <span><span style="display:inline-block;width:12px;height:12px;background:#2dc653;border-radius:2px;"></span> Attendance</span>
+        <span><span style="display:inline-block;width:12px;height:12px;background:#e63946;border-radius:2px;"></span> Quality of Work</span>
+        <span><span style="display:inline-block;width:12px;height:12px;background:#7b2d8b;border-radius:2px;"></span> Team Collaboration</span>
+        <span><span style="display:inline-block;width:12px;height:12px;background:#8b5e3c;border-radius:2px;"></span> Safety Compliance</span>
+    </div>
+</div>
+{% endif %}
 
 <div class="row g-3">
 
@@ -55,8 +112,7 @@
                 <div class="d-flex justify-content-between mb-2">
                     <div>
                         <strong>{{ rating.period }}</strong>
-                        <div class="text-muted"
-                             style="font-size:12px;">
+                        <div class="text-muted" style="font-size:12px;">
                             By: {{ rating.supervisor.get_full_name }}
                         </div>
                     </div>
@@ -74,9 +130,7 @@
                         <strong>{{ rating.quality }}/10</strong>
                     </div>
                     <div class="col-6">
-                        <span class="text-muted">
-                            Collaboration:
-                        </span>
+                        <span class="text-muted">Collaboration:</span>
                         <strong>{{ rating.collaboration }}/10</strong>
                     </div>
                     <div class="col-6">
@@ -85,14 +139,11 @@
                     </div>
                     <div class="col-6">
                         <span class="text-muted">Safety:</span>
-                        <strong>
-                            {{ rating.safety_compliance }}/10
-                        </strong>
+                        <strong>{{ rating.safety_compliance }}/10</strong>
                     </div>
                 </div>
                 {% if rating.comments %}
-                <div class="mt-2 p-2 bg-light rounded"
-                     style="font-size:12px;">
+                <div class="mt-2 p-2 bg-light rounded" style="font-size:12px;">
                     <i class="bi bi-chat-quote text-muted"></i>
                     {{ rating.comments }}
                 </div>
@@ -107,7 +158,7 @@
         </div>
     </div>
 
-    <!-- KPI Records -->
+    <!-- KPI Records + Goals -->
     <div class="col-md-6">
         <div class="stat-card mb-3">
             <h6 class="fw-bold mb-3">
@@ -119,8 +170,12 @@
                     <thead class="table-light">
                         <tr>
                             <th>Period</th>
-                            <th>Completed</th>
-                            <th>Total</th>
+                            <th>Prod.</th>
+                            <th>Eff.</th>
+                            <th>Attend.</th>
+                            <th>Quality</th>
+                            <th>Collab.</th>
+                            <th>Safety</th>
                             <th>Score</th>
                         </tr>
                     </thead>
@@ -128,20 +183,19 @@
                         {% for kpi in kpis %}
                         <tr>
                             <td>{{ kpi.period }}</td>
-                            <td>{{ kpi.tasks_completed }}</td>
-                            <td>{{ kpi.tasks_total }}</td>
+                            <td>{{ kpi.productivity }}%</td>
+                            <td>{{ kpi.efficiency }}%</td>
+                            <td>{{ kpi.attendance_rate }}%</td>
+                            <td>{{ kpi.quality_of_work }}%</td>
+                            <td>{{ kpi.team_collaboration }}%</td>
+                            <td>{{ kpi.safety_compliance }}%</td>
                             <td>
-                                <span class="badge bg-success">
-                                    {{ kpi.kpi_score }}%
-                                </span>
+                                <span class="badge bg-success">{{ kpi.kpi_score }}%</span>
                             </td>
                         </tr>
                         {% empty %}
                         <tr>
-                            <td colspan="4"
-                                class="text-center text-muted">
-                                No KPI records yet
-                            </td>
+                            <td colspan="8" class="text-center text-muted">No KPI records yet</td>
                         </tr>
                         {% endfor %}
                     </tbody>
@@ -156,40 +210,24 @@
                 My Goals
             </h6>
             {% for goal in goals %}
-            <div class="d-flex justify-content-between
-                        align-items-start border rounded
-                        p-2 mb-2">
+            <div class="d-flex justify-content-between align-items-start border rounded p-2 mb-2">
                 <div>
-                    <div class="fw-semibold"
-                         style="font-size:13px;">
-                        {{ goal.title }}
-                    </div>
-                    <small class="text-muted">
-                        Due: {{ goal.target_date }}
-                    </small>
+                    <div class="fw-semibold" style="font-size:13px;">{{ goal.title }}</div>
+                    <small class="text-muted">Due: {{ goal.target_date }}</small>
                     {% if goal.is_ai_suggested %}
-                    <span class="badge bg-info ms-1"
-                          style="font-size:10px;">
+                    <span class="badge bg-info ms-1" style="font-size:10px;">
                         <i class="bi bi-robot"></i> AI
                     </span>
                     {% endif %}
                 </div>
                 {% if goal.status == 'achieved' %}
-                    <span class="badge bg-success">
-                        Achieved
-                    </span>
+                    <span class="badge bg-success">Achieved</span>
                 {% elif goal.status == 'in_progress' %}
-                    <span class="badge bg-primary">
-                        In Progress
-                    </span>
+                    <span class="badge bg-primary">In Progress</span>
                 {% elif goal.status == 'missed' %}
-                    <span class="badge bg-danger">
-                        Missed
-                    </span>
+                    <span class="badge bg-danger">Missed</span>
                 {% else %}
-                    <span class="badge bg-secondary">
-                        Pending
-                    </span>
+                    <span class="badge bg-secondary">Pending</span>
                 {% endif %}
             </div>
             {% empty %}
@@ -202,4 +240,56 @@
     </div>
 
 </div>
+
+<!-- Chart.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+{% if kpis %}
+<script>
+function makeDonut(id, value, color) {
+    const ctx = document.getElementById(id);
+    if (!ctx) return;
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            datasets: [{
+                data: [value, 100 - value],
+                backgroundColor: [color, '#e9ecef'],
+                borderWidth: 0,
+                hoverOffset: 0,
+            }]
+        },
+        options: {
+            cutout: '70%',
+            plugins: {
+                legend: { display: false },
+                tooltip: { enabled: false },
+            },
+            animation: { animateRotate: true, duration: 800 },
+        },
+        plugins: [{
+            id: 'centerText',
+            afterDraw(chart) {
+                const { ctx, chartArea: { width, height, left, top } } = chart;
+                ctx.save();
+                ctx.font = 'bold 14px sans-serif';
+                ctx.fillStyle = color;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(value + '%', left + width / 2, top + height / 2);
+                ctx.restore();
+            }
+        }]
+    });
+}
+
+// Use latest KPI record values for worker view
+makeDonut('chartProductivity',  {{ kpis.0.productivity }},      '#4361ee');
+makeDonut('chartEfficiency',    {{ kpis.0.efficiency }},         '#f77f00');
+makeDonut('chartAttendance',    {{ kpis.0.attendance_rate }},    '#2dc653');
+makeDonut('chartQuality',       {{ kpis.0.quality_of_work }},    '#e63946');
+makeDonut('chartCollaboration', {{ kpis.0.team_collaboration }}, '#7b2d8b');
+makeDonut('chartSafety',        {{ kpis.0.safety_compliance }},  '#8b5e3c');
+</script>
+{% endif %}
+
 {% endblock %}

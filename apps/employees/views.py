@@ -13,17 +13,14 @@ def employee_list(request):
         employment_status='active'
     ).select_related('user', 'department')
 
-    # Filter by trade
     trade_filter = request.GET.get('trade', '')
     if trade_filter:
         profiles = profiles.filter(trade=trade_filter)
 
-    # Filter by availability
     available_filter = request.GET.get('available', '')
     if available_filter == 'yes':
         profiles = profiles.filter(is_available=True)
 
-    # Search by name
     search = request.GET.get('search', '')
     if search:
         profiles = profiles.filter(
@@ -31,15 +28,23 @@ def employee_list(request):
             Q(user__last_name__icontains=search)
         )
 
+    total_workers = EmployeeProfile.objects.filter(
+        employment_status='active'
+    ).count()
+
+    available_count = EmployeeProfile.objects.filter(
+        is_available=True,
+        employment_status='active'
+    ).count()
+
     context = {
         'profiles': profiles,
         'trade_choices': EmployeeProfile.TRADE_CHOICES,
         'trade_filter': trade_filter,
-        'total_workers': EmployeeProfile.objects.filter(
-            employment_status='active'
-        ).count(),
-        'available_count': EmployeeProfile.objects.filter(
-            is_available=True,
+        'total_workers': total_workers,
+        'available_count': available_count,
+        'assigned_count': EmployeeProfile.objects.filter(   # ← ADDED
+            is_available=False,
             employment_status='active'
         ).count(),
     }
@@ -74,7 +79,9 @@ def generate_employee_id():
     while True:
         random_part = ''.join(random.choices(string.digits, k=4))
         emp_id = f'EMP-{random_part}'
-        if not EmployeeProfile.objects.filter(employee_id=emp_id).exists():
+        if not EmployeeProfile.objects.filter(
+            employee_id=emp_id
+        ).exists():
             return emp_id
 
 

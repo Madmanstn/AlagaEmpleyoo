@@ -9,14 +9,11 @@ from apps.employees.models import EmployeeProfile
 
 @login_required
 def performance_list(request):
-    # Get all workers with their performance data
     profiles = EmployeeProfile.objects.filter(
         employment_status='active'
     ).select_related('user')
 
-    context = {
-        'profiles': profiles,
-    }
+    context = {'profiles': profiles}
     return render(request, 'performance/kpi_list.html', context)
 
 
@@ -24,25 +21,32 @@ def performance_list(request):
 def performance_detail(request, pk):
     employee = get_object_or_404(User, pk=pk)
     kpis = KPI.objects.filter(employee=employee).order_by('-created_at')
-    ratings = SupervisorRating.objects.filter(
-        employee=employee
-    ).order_by('-created_at')
-    goals = PerformanceGoal.objects.filter(
-        employee=employee
-    ).order_by('-created_at')
+    ratings = SupervisorRating.objects.filter(employee=employee).order_by('-created_at')
+    goals = PerformanceGoal.objects.filter(employee=employee).order_by('-created_at')
 
-    # Calculate averages
     avg_kpi = 0
     if kpis.exists():
-        avg_kpi = round(
-            sum(k.kpi_score for k in kpis) / kpis.count(), 1
-        )
+        avg_kpi = round(sum(k.kpi_score for k in kpis) / kpis.count(), 1)
 
     avg_rating = 0
     if ratings.exists():
-        avg_rating = round(
-            sum(r.overall_score for r in ratings) / ratings.count(), 1
-        )
+        avg_rating = round(sum(r.overall_score for r in ratings) / ratings.count(), 1)
+
+    # Per-metric averages for the donut charts
+    metric_avgs = {
+        'productivity': 0,
+        'efficiency': 0,
+        'attendance_rate': 0,
+        'quality_of_work': 0,
+        'team_collaboration': 0,
+        'safety_compliance': 0,
+    }
+    if kpis.exists():
+        count = kpis.count()
+        for key in metric_avgs:
+            metric_avgs[key] = round(
+                sum(getattr(k, key) for k in kpis) / count, 1
+            )
 
     context = {
         'employee': employee,
@@ -51,6 +55,8 @@ def performance_detail(request, pk):
         'goals': goals,
         'avg_kpi': avg_kpi,
         'avg_rating': avg_rating,
+        'metric_avgs': metric_avgs,
+        'latest_kpi': kpis.first(),
     }
     return render(request, 'performance/performance_detail.html', context)
 
@@ -70,18 +76,12 @@ def rate_worker(request, pk):
             rating.employee = employee
             rating.supervisor = request.user
             rating.save()
-            messages.success(
-                request,
-                f'{employee.get_full_name()} has been rated successfully.'
-            )
+            messages.success(request, f'{employee.get_full_name()} has been rated successfully.')
             return redirect(f'/performance/{pk}/')
         else:
             messages.error(request, 'Please correct the errors below.')
 
-    context = {
-        'form': form,
-        'employee': employee,
-    }
+    context = {'form': form, 'employee': employee}
     return render(request, 'performance/rate_worker.html', context)
 
 
@@ -92,11 +92,13 @@ def kpi_create(request, pk):
         return redirect('/performance/')
 
     employee = get_object_or_404(User, pk=pk)
-    form = KPIForm(request.POST or None, initial={'employee': employee})
+    form = KPIForm(request.POST or None)
 
     if request.method == 'POST':
         if form.is_valid():
-            form.save()
+            kpi = form.save(commit=False)
+            kpi.employee = employee
+            kpi.save()
             messages.success(request, 'KPI record added successfully.')
             return redirect(f'/performance/{pk}/')
         else:

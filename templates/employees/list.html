@@ -57,7 +57,7 @@
                 </div>
                 <div>
                     <div class="stat-number">
-                        {{ total_workers|add:"-"|add:available_count }}
+                        {{ assigned_count }}  <!-- ← FIXED -->
                     </div>
                     <div class="stat-label">Assigned</div>
                 </div>
@@ -189,12 +189,16 @@
                                      style="width:0%">
                                 </div>
                             </div>
-                            <small>{{ profile.get_performance_score }}/10</small>
+                            <small>
+                                {{ profile.get_performance_score }}/10
+                            </small>
                         </div>
                     </td>
                     <td>
                         {% if profile.is_available %}
-                            <span class="badge bg-success">Available</span>
+                            <span class="badge bg-success">
+                                Available
+                            </span>
                         {% else %}
                             <span class="badge bg-warning text-dark">
                                 Assigned

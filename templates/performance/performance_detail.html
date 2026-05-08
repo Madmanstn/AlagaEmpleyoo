@@ -19,9 +19,9 @@
     <div class="col-md-3">
         <div class="stat-card text-center">
             <div class="stat-icon bg-primary mx-auto mb-2">
-                <i class="bi bi-star-fill"></i>
+                <i class="bi bi-speedometer2"></i>
             </div>
-            <div class="stat-number text-primary">{{ avg_kpi }}/10</div>
+            <div class="stat-number text-primary">{{ avg_kpi }}%</div>
             <div class="stat-label">Avg KPI Score</div>
         </div>
     </div>
@@ -54,9 +54,73 @@
     </div>
 </div>
 
+<!-- KPI Donut Charts -->
+{% if kpis.exists %}
+<div class="stat-card mb-4">
+    <h6 class="fw-bold mb-1">
+        <i class="bi bi-pie-chart text-primary"></i>
+        KPI Metrics Analysis
+        <small class="text-muted fw-normal ms-1">(average across all periods)</small>
+    </h6>
+    <p class="text-muted mb-3" style="font-size:12px;">
+        Employee Performance KPIs Analysis
+    </p>
+    <div class="row g-3 justify-content-center text-center">
+
+        <div class="col-6 col-md-2">
+            <canvas id="chartProductivity" width="110" height="110"></canvas>
+            <div class="mt-2" style="font-size:12px;">
+                <span class="fw-semibold">Productivity</span>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <canvas id="chartEfficiency" width="110" height="110"></canvas>
+            <div class="mt-2" style="font-size:12px;">
+                <span class="fw-semibold">Efficiency</span>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <canvas id="chartAttendance" width="110" height="110"></canvas>
+            <div class="mt-2" style="font-size:12px;">
+                <span class="fw-semibold">Attendance Rate</span>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <canvas id="chartQuality" width="110" height="110"></canvas>
+            <div class="mt-2" style="font-size:12px;">
+                <span class="fw-semibold">Quality of Work</span>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <canvas id="chartCollaboration" width="110" height="110"></canvas>
+            <div class="mt-2" style="font-size:12px;">
+                <span class="fw-semibold">Team Collaboration</span>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <canvas id="chartSafety" width="110" height="110"></canvas>
+            <div class="mt-2" style="font-size:12px;">
+                <span class="fw-semibold">Safety Compliance</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Legend -->
+    <div class="d-flex flex-wrap justify-content-center gap-3 mt-3" style="font-size:12px;">
+        <span><span style="display:inline-block;width:12px;height:12px;background:#4361ee;border-radius:2px;"></span> Productivity</span>
+        <span><span style="display:inline-block;width:12px;height:12px;background:#f77f00;border-radius:2px;"></span> Efficiency</span>
+        <span><span style="display:inline-block;width:12px;height:12px;background:#2dc653;border-radius:2px;"></span> Attendance</span>
+        <span><span style="display:inline-block;width:12px;height:12px;background:#e63946;border-radius:2px;"></span> Quality of Work</span>
+        <span><span style="display:inline-block;width:12px;height:12px;background:#7b2d8b;border-radius:2px;"></span> Team Collaboration</span>
+        <span><span style="display:inline-block;width:12px;height:12px;background:#8b5e3c;border-radius:2px;"></span> Safety Compliance</span>
+    </div>
+</div>
+{% endif %}
+
 <div class="row g-3">
 
-    <!-- KPI Records -->
+    <!-- KPI Records Table -->
     <div class="col-md-6">
         <div class="stat-card">
             <div class="d-flex justify-content-between align-items-center mb-3">
@@ -64,31 +128,42 @@
                     <i class="bi bi-graph-up text-primary"></i>
                     KPI Records
                 </h6>
-                <a href="/performance/kpi/{{ employee.pk }}/" class="btn btn-sm btn-outline-primary">
-                    + Add KPI
-                </a>
+                {% if user.role != 'worker' %}
+                <a href="/performance/{{ employee.pk }}/kpi/add/"
+                   class="btn btn-sm btn-outline-primary">+ Add KPI</a>
+                {% endif %}
             </div>
             <div class="table-responsive">
                 <table class="table table-sm table-hover">
                     <thead class="table-light">
                         <tr>
                             <th>Period</th>
+                            <th>Prod.</th>
+                            <th>Eff.</th>
+                            <th>Attend.</th>
+                            <th>Quality</th>
+                            <th>Collab.</th>
+                            <th>Safety</th>
                             <th>Score</th>
-                            <th>Tasks</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for kpi in kpis %}
                         <tr>
                             <td>{{ kpi.period }}</td>
+                            <td>{{ kpi.productivity }}%</td>
+                            <td>{{ kpi.efficiency }}%</td>
+                            <td>{{ kpi.attendance_rate }}%</td>
+                            <td>{{ kpi.quality_of_work }}%</td>
+                            <td>{{ kpi.team_collaboration }}%</td>
+                            <td>{{ kpi.safety_compliance }}%</td>
                             <td>
-                                <span class="badge bg-primary">{{ kpi.kpi_score }}/10</span>
+                                <span class="badge bg-primary">{{ kpi.kpi_score }}%</span>
                             </td>
-                            <td>{{ kpi.tasks_completed }}/{{ kpi.tasks_total }}</td>
                         </tr>
                         {% empty %}
                         <tr>
-                            <td colspan="3" class="text-center text-muted py-3">No KPI records yet</td>
+                            <td colspan="8" class="text-center text-muted py-3">No KPI records yet</td>
                         </tr>
                         {% endfor %}
                     </tbody>
@@ -105,9 +180,10 @@
                     <i class="bi bi-star text-warning"></i>
                     Supervisor Ratings
                 </h6>
-                <a href="/performance/rate/{{ employee.pk }}/" class="btn btn-sm btn-outline-warning">
-                    + Rate
-                </a>
+                {% if user.role != 'worker' %}
+                <a href="/performance/{{ employee.pk }}/rate/"
+                   class="btn btn-sm btn-outline-warning">+ Rate</a>
+                {% endif %}
             </div>
             <div class="table-responsive">
                 <table class="table table-sm table-hover">
@@ -141,14 +217,12 @@
     </div>
 
     <!-- Performance Goals -->
-    <div class="col-md-12">
+    <div class="col-12">
         <div class="stat-card">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h6 class="mb-0 fw-bold">
-                    <i class="bi bi-bullseye text-success"></i>
-                    Performance Goals
-                </h6>
-            </div>
+            <h6 class="mb-3 fw-bold">
+                <i class="bi bi-bullseye text-success"></i>
+                Performance Goals
+            </h6>
             <div class="table-responsive">
                 <table class="table table-sm table-hover">
                     <thead class="table-light">
@@ -164,10 +238,14 @@
                             <td>{{ goal.title }}</td>
                             <td>{{ goal.target_date|default:"—" }}</td>
                             <td>
-                                {% if goal.is_achieved %}
+                                {% if goal.status == 'achieved' %}
                                     <span class="badge bg-success">Achieved</span>
+                                {% elif goal.status == 'in_progress' %}
+                                    <span class="badge bg-primary">In Progress</span>
+                                {% elif goal.status == 'missed' %}
+                                    <span class="badge bg-danger">Missed</span>
                                 {% else %}
-                                    <span class="badge bg-secondary">In Progress</span>
+                                    <span class="badge bg-secondary">Pending</span>
                                 {% endif %}
                             </td>
                         </tr>
@@ -183,5 +261,53 @@
     </div>
 
 </div>
+
+<!-- Chart.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+function makeDonut(id, value, color) {
+    const ctx = document.getElementById(id);
+    if (!ctx) return;
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            datasets: [{
+                data: [value, 100 - value],
+                backgroundColor: [color, '#e9ecef'],
+                borderWidth: 0,
+                hoverOffset: 0,
+            }]
+        },
+        options: {
+            cutout: '70%',
+            plugins: {
+                legend: { display: false },
+                tooltip: { enabled: false },
+            },
+            animation: { animateRotate: true, duration: 800 },
+        },
+        plugins: [{
+            id: 'centerText',
+            afterDraw(chart) {
+                const { ctx, chartArea: { width, height, left, top } } = chart;
+                ctx.save();
+                ctx.font = 'bold 14px sans-serif';
+                ctx.fillStyle = color;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(value + '%', left + width / 2, top + height / 2);
+                ctx.restore();
+            }
+        }]
+    });
+}
+
+makeDonut('chartProductivity',   {{ metric_avgs.productivity }},      '#4361ee');
+makeDonut('chartEfficiency',     {{ metric_avgs.efficiency }},         '#f77f00');
+makeDonut('chartAttendance',     {{ metric_avgs.attendance_rate }},    '#2dc653');
+makeDonut('chartQuality',        {{ metric_avgs.quality_of_work }},    '#e63946');
+makeDonut('chartCollaboration',  {{ metric_avgs.team_collaboration }}, '#7b2d8b');
+makeDonut('chartSafety',         {{ metric_avgs.safety_compliance }},  '#8b5e3c');
+</script>
 
 {% endblock %}

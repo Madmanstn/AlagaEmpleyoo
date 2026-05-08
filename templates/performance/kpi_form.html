@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Add KPI{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h5 class="fw-bold mb-0">
+        <i class="bi bi-graph-up text-primary"></i>
+        Add KPI — {{ employee.get_full_name }}
+    </h5>
+    <a href="/performance/{{ employee.pk }}/"
+       class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i> Back
+    </a>
+</div>
+
+<div class="stat-card" style="max-width: 680px;">
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Period</label>
+            {{ form.period }}
+            <div class="form-text">e.g. 2026-Q1, 2026-April</div>
+        </div>
+
+        <hr class="my-3">
+        <p class="fw-semibold mb-3 text-muted" style="font-size:13px;">
+            <i class="bi bi-pie-chart"></i>
+            KPI Metrics <span class="fw-normal">(enter scores from 0 to 100)</span>
+        </p>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">
+                    <i class="bi bi-lightning-charge text-primary"></i>
+                    Productivity
+                </label>
+                {{ form.productivity }}
+                <div class="form-text">Tasks completed vs target</div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">
+                    <i class="bi bi-gear text-info"></i>
+                    Efficiency
+                </label>
+                {{ form.efficiency }}
+                <div class="form-text">Output vs time/resources</div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">
+                    <i class="bi bi-calendar-check text-success"></i>
+                    Attendance Rate
+                </label>
+                {{ form.attendance_rate }}
+                <div class="form-text">Leave 0 to auto-fill</div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">
+                    <i class="bi bi-patch-check text-warning"></i>
+                    Quality of Work
+                </label>
+                {{ form.quality_of_work }}
+                <div class="form-text">Work quality score</div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">
+                    <i class="bi bi-people text-secondary"></i>
+                    Team Collaboration
+                </label>
+                {{ form.team_collaboration }}
+                <div class="form-text">Teamwork score</div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">
+                    <i class="bi bi-shield-check text-danger"></i>
+                    Safety Compliance
+                </label>
+                {{ form.safety_compliance }}
+                <div class="form-text">Safety rule adherence</div>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-semibold">
+                Notes <span class="text-muted fw-normal">(optional)</span>
+            </label>
+            {{ form.notes }}
+        </div>
+
+        {% if form.errors %}
+        <div class="alert alert-danger">
+            {% for field in form %}
+                {% for error in field.errors %}
+                    <div>{{ field.label }}: {{ error }}</div>
+                {% endfor %}
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check-circle"></i> Save KPI
+            </button>
+            <a href="/performance/{{ employee.pk }}/"
+               class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}
