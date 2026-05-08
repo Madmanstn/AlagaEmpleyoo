@@ -182,7 +182,10 @@
                     </thead>
                     <tbody>
                         {% for insight in recent_insights %}
-                        <tr>
+                        <!-- Summary Row -->
+                        <tr style="cursor:pointer;"
+                            onclick="toggleInsight('insight-{{ insight.id }}')"
+                            title="Click to expand">
                             <td>
                                 <strong>
                                     {{ insight.employee.get_full_name }}
@@ -200,15 +203,46 @@
                                 </small>
                             </td>
                             <td>
-                                <small>
-                                    {{ insight.created_at|date:"M d, Y" }}
-                                </small>
+                                <div class="d-flex align-items-center justify-content-between gap-2">
+                                    <small>
+                                        {{ insight.created_at|date:"M d, Y" }}
+                                    </small>
+                                    <i class="bi bi-chevron-down text-muted"
+                                       id="icon-{{ insight.id }}"
+                                       style="font-size:12px; transition: transform 0.2s;">
+                                    </i>
+                                </div>
+                            </td>
+                        </tr>
+                        <!-- Expanded Row -->
+                        <tr id="insight-{{ insight.id }}"
+                            style="display:none;">
+                            <td colspan="5" class="bg-light p-0">
+                                <div class="p-3 border-start border-4 border-warning">
+                                    <p class="fw-semibold mb-2"
+                                       style="font-size:13px;">
+                                        <i class="bi bi-lightbulb text-warning"></i>
+                                        Full Insight —
+                                        {{ insight.employee.get_full_name }}
+                                        <span class="badge bg-info ms-1">
+                                            {{ insight.get_insight_type_display }}
+                                        </span>
+                                        <span class="text-muted fw-normal ms-1"
+                                              style="font-size:11px;">
+                                            {{ insight.created_at|date:"M d, Y • h:i A" }}
+                                        </span>
+                                    </p>
+                                    <p class="mb-0 text-muted"
+                                       style="font-size:13px; white-space:pre-line; line-height:1.6;">
+                                        {{ insight.content }}
+                                    </p>
+                                </div>
                             </td>
                         </tr>
                         {% empty %}
                         <tr>
                             <td colspan="5"
-                                class="text-center text-muted">
+                                class="text-center text-muted py-3">
                                 No AI insights yet. Click "Generate Insights" to analyze all workers.
                             </td>
                         </tr>
@@ -220,4 +254,27 @@
     </div>
 
 </div>
+
+<script>
+function toggleInsight(id) {
+    const row = document.getElementById(id);
+    const insightId = id.replace('insight-', '');
+    const icon = document.getElementById('icon-' + insightId);
+
+    const isHidden = row.style.display === 'none' || row.style.display === '';
+
+    if (isHidden) {
+        row.style.display = 'table-row';
+        icon.style.transform = 'rotate(180deg)';
+        icon.classList.remove('text-muted');
+        icon.classList.add('text-warning');
+    } else {
+        row.style.display = 'none';
+        icon.style.transform = 'rotate(0deg)';
+        icon.classList.remove('text-warning');
+        icon.classList.add('text-muted');
+    }
+}
+</script>
+
 {% endblock %}
