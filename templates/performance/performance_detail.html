@@ -128,10 +128,6 @@
                     <i class="bi bi-graph-up text-primary"></i>
                     KPI Records
                 </h6>
-                {% if user.role != 'worker' %}
-                <a href="/performance/{{ employee.pk }}/kpi/add/"
-                   class="btn btn-sm btn-outline-primary">+ Add KPI</a>
-                {% endif %}
             </div>
             <div class="table-responsive">
                 <table class="table table-sm table-hover">
