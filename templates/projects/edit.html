@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Edit Project{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h5 class="fw-bold mb-0">
+            <i class="bi bi-pencil-square text-warning"></i>
+            Edit Construction Site
+        </h5>
+        <small class="text-muted">
+            Update details for {{ project.name }}
+        </small>
+    </div>
+    <a href="/projects/{{ project.pk }}/"
+       class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i> Back
+    </a>
+</div>
+
+<div class="stat-card">
+    <form method="POST">
+        {% csrf_token %}
+
+        <!-- Row 1: Site Name + Priority -->
+        <div class="row mb-3">
+            <div class="col-md-8">
+                <label class="form-label fw-semibold">Site Name</label>
+                {{ form.name }}
+                {% if form.name.errors %}
+                <div class="text-danger" style="font-size:12px;">
+                    {{ form.name.errors.0 }}
+                </div>
+                {% endif %}
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Priority</label>
+                {{ form.priority }}
+                {% if form.priority.errors %}
+                <div class="text-danger" style="font-size:12px;">
+                    {{ form.priority.errors.0 }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Row 2: Location -->
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Location</label>
+            {{ form.location }}
+            {% if form.location.errors %}
+            <div class="text-danger" style="font-size:12px;">
+                {{ form.location.errors.0 }}
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Row 3: Description -->
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Description</label>
+            {{ form.description }}
+            {% if form.description.errors %}
+            <div class="text-danger" style="font-size:12px;">
+                {{ form.description.errors.0 }}
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Row 4: Status + Phase -->
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Status</label>
+                {{ form.status }}
+                {% if form.status.errors %}
+                <div class="text-danger" style="font-size:12px;">
+                    {{ form.status.errors.0 }}
+                </div>
+                {% endif %}
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Phase</label>
+                {{ form.phase }}
+                {% if form.phase.errors %}
+                <div class="text-danger" style="font-size:12px;">
+                    {{ form.phase.errors.0 }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Row 5: Site Manager + Worker Capacity -->
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Site Manager</label>
+                {{ form.site_manager }}
+                {% if form.site_manager.errors %}
+                <div class="text-danger" style="font-size:12px;">
+                    {{ form.site_manager.errors.0 }}
+                </div>
+                {% endif %}
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Worker Capacity</label>
+                {{ form.worker_capacity }}
+                {% if form.worker_capacity.errors %}
+                <div class="text-danger" style="font-size:12px;">
+                    {{ form.worker_capacity.errors.0 }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Row 6: Start Date + Deadline -->
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Start Date</label>
+                {{ form.start_date }}
+                {% if form.start_date.errors %}
+                <div class="text-danger" style="font-size:12px;">
+                    {{ form.start_date.errors.0 }}
+                </div>
+                {% endif %}
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Deadline</label>
+                {{ form.deadline }}
+                {% if form.deadline.errors %}
+                <div class="text-danger" style="font-size:12px;">
+                    {{ form.deadline.errors.0 }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Row 7: Required Skills -->
+        <div class="mb-4">
+            <label class="form-label fw-semibold">Required Skills</label>
+            <div class="border rounded p-3"
+                 style="max-height:180px; overflow-y:auto;">
+                {% for checkbox in form.required_skills %}
+                <div class="form-check">
+                    {{ checkbox.tag }}
+                    <label class="form-check-label"
+                           for="{{ checkbox.id_for_label }}">
+                        {{ checkbox.choice_label }}
+                    </label>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="d-flex gap-2">
+            <button type="submit"
+                    class="btn btn-warning fw-semibold">
+                <i class="bi bi-save"></i> Save Changes
+            </button>
+            <a href="/projects/{{ project.pk }}/"
+               class="btn btn-outline-secondary">
+                Cancel
+            </a>
+        </div>
+
+    </form>
+</div>
+
+{% endblock %}
