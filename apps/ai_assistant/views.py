@@ -1,4 +1,5 @@
 import json
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
@@ -19,7 +20,6 @@ def ai_dashboard(request):
         messages.error(request, 'Access denied.')
         return redirect('/dashboard/')
 
-    # Get selected project from query param e.g. /ai/?project=3
     selected_project_id = request.GET.get('project')
     selected_project = None
 
@@ -27,7 +27,6 @@ def ai_dashboard(request):
         'project', 'recommended_employee'
     ).order_by('-created_at')
 
-    # Filter pending logs by selected project if one is chosen
     if selected_project_id:
         try:
             selected_project = Project.objects.get(id=selected_project_id)
@@ -42,7 +41,7 @@ def ai_dashboard(request):
 
     recent_insights = AIInsight.objects.select_related(
         'employee'
-    ).order_by('-created_at')[:5]
+    ).order_by('-created_at')[:10]
 
     active_projects = Project.objects.filter(status='active')
 
@@ -66,7 +65,6 @@ def run_ai_assignment(request, project_id):
 
     project = get_object_or_404(Project, id=project_id)
 
-    # Skip if pending recommendations already exist for this project
     already_has_recommendations = AIAssignmentLog.objects.filter(
         project=project,
         status='pending'
@@ -80,7 +78,6 @@ def run_ai_assignment(request, project_id):
         )
         return redirect(f'/ai/?project={project.id}')
 
-    # Auto-run on GET — no form/POST required
     recommendations = assign_employees_to_project(project)
 
     if not recommendations:
@@ -190,4 +187,41 @@ def analyze_worker(request, worker_id):
             request,
             f'AI analysis complete for {worker.get_full_name()}.'
         )
+    return redirect('/ai/')
+
+
+@login_required
+def generate_all_insights(request):
+    if not request.user.is_hr():
+        messages.error(request, 'Access denied.')
+        return redirect('/ai/')
+
+    if request.method == 'POST':
+        workers = list(User.objects.filter(role='worker'))
+
+        def analyze_one(worker):
+            insight_text = analyze_employee_performance(worker)
+            AIInsight.objects.create(
+                employee=worker,
+                insight_type='general',
+                analysis_period='manual',
+                content=insight_text,
+            )
+            return worker.get_full_name()
+
+        count = 0
+        with ThreadPoolExecutor(max_workers=5) as executor:
+            futures = [executor.submit(analyze_one, w) for w in workers]
+            for future in as_completed(futures):
+                try:
+                    future.result()
+                    count += 1
+                except Exception as e:
+                    print(f"Insight error: {e}")
+
+        messages.success(
+            request,
+            f'AI insights generated for {count} worker(s).'
+        )
+
     return redirect('/ai/')

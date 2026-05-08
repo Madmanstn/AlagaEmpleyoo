@@ -9,4 +9,5 @@ urlpatterns = [
     path('accept/<int:log_id>/', views.accept_recommendation, name='accept'),
     path('reject/<int:log_id>/', views.reject_recommendation, name='reject'),
     path('analyze/<int:worker_id>/', views.analyze_worker, name='analyze_worker'),
+    path('generate-insights/', views.generate_all_insights, name='generate_insights'),
 ]

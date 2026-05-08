@@ -87,7 +87,6 @@
             </h6>
 
             {% if not selected_project %}
-            <!-- No project selected yet -->
             <div class="text-center text-muted py-5">
                 <i class="bi bi-arrow-left-circle fs-1 mb-3 d-block"></i>
                 <p>Select a project on the left to view<br>
@@ -95,7 +94,6 @@
             </div>
 
             {% else %}
-            <!-- Show recommendations for selected project -->
             {% for log in pending_logs %}
             <div class="border rounded p-3 mb-2">
                 <div class="d-flex justify-content-between
@@ -157,10 +155,20 @@
     <!-- Recent AI Insights -->
     <div class="col-md-12">
         <div class="stat-card">
-            <h6 class="fw-bold mb-3">
-                <i class="bi bi-lightbulb text-warning"></i>
-                Recent AI Insights
-            </h6>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold mb-0">
+                    <i class="bi bi-lightbulb text-warning"></i>
+                    Recent AI Insights
+                </h6>
+                <form method="POST" action="/ai/generate-insights/">
+                    {% csrf_token %}
+                    <button type="submit"
+                            class="btn btn-sm btn-warning"
+                            onclick="return confirm('Generate AI insights for all workers? This may take a moment.')">
+                        <i class="bi bi-arrow-clockwise"></i> Generate Insights
+                    </button>
+                </form>
+            </div>
             <div class="table-responsive">
                 <table class="table table-sm table-hover">
                     <thead class="table-light">
@@ -201,7 +209,7 @@
                         <tr>
                             <td colspan="5"
                                 class="text-center text-muted">
-                                No AI insights yet
+                                No AI insights yet. Click "Generate Insights" to analyze all workers.
                             </td>
                         </tr>
                         {% endfor %}
