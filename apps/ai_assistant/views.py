@@ -19,9 +19,26 @@ def ai_dashboard(request):
         messages.error(request, 'Access denied.')
         return redirect('/dashboard/')
 
+    # Get selected project from query param e.g. /ai/?project=3
+    selected_project_id = request.GET.get('project')
+    selected_project = None
+
     recent_logs = AIAssignmentLog.objects.select_related(
         'project', 'recommended_employee'
-    ).order_by('-created_at')[:10]
+    ).order_by('-created_at')
+
+    # Filter pending logs by selected project if one is chosen
+    if selected_project_id:
+        try:
+            selected_project = Project.objects.get(id=selected_project_id)
+            pending_logs = recent_logs.filter(
+                project=selected_project,
+                status='pending'
+            )
+        except Project.DoesNotExist:
+            pending_logs = recent_logs.filter(status='pending')
+    else:
+        pending_logs = recent_logs.filter(status='pending')
 
     recent_insights = AIInsight.objects.select_related(
         'employee'
@@ -30,9 +47,10 @@ def ai_dashboard(request):
     active_projects = Project.objects.filter(status='active')
 
     context = {
-        'recent_logs': recent_logs,
+        'pending_logs': pending_logs,
         'recent_insights': recent_insights,
         'active_projects': active_projects,
+        'selected_project': selected_project,
         'pending_count': AIAssignmentLog.objects.filter(
             status='pending'
         ).count(),
@@ -60,7 +78,7 @@ def run_ai_assignment(request, project_id):
             f'AI recommendations for "{project.name}" already exist. '
             f'Please review or reject them first.'
         )
-        return redirect('/ai/')
+        return redirect(f'/ai/?project={project.id}')
 
     # Auto-run on GET — no form/POST required
     recommendations = assign_employees_to_project(project)
@@ -71,7 +89,7 @@ def run_ai_assignment(request, project_id):
             'AI could not generate recommendations. '
             'Check if there are available workers.'
         )
-        return redirect('/ai/')
+        return redirect(f'/ai/?project={project.id}')
 
     created = 0
     for rec in recommendations:
@@ -92,7 +110,7 @@ def run_ai_assignment(request, project_id):
         request,
         f'AI generated {created} recommendation(s) for "{project.name}".'
     )
-    return redirect('/ai/')
+    return redirect(f'/ai/?project={project.id}')
 
 
 @login_required
@@ -104,7 +122,6 @@ def accept_recommendation(request, log_id):
     log = get_object_or_404(AIAssignmentLog, id=log_id)
 
     if request.method == 'POST':
-        # Create actual project assignment
         ProjectAssignment.objects.get_or_create(
             project=log.project,
             employee=log.recommended_employee,
@@ -120,7 +137,6 @@ def accept_recommendation(request, log_id):
         log.reviewed_by = request.user
         log.save()
 
-        # Notify the worker
         from apps.notifications.utils import notify_worker_assigned
         notify_worker_assigned(
             employee=log.recommended_employee,
@@ -133,7 +149,7 @@ def accept_recommendation(request, log_id):
             f'{log.recommended_employee.get_full_name()} '
             f'assigned to {log.project.name}.'
         )
-    return redirect('/ai/')
+    return redirect(f'/ai/?project={log.project.id}')
 
 
 @login_required
@@ -143,6 +159,7 @@ def reject_recommendation(request, log_id):
         return redirect('/ai/')
 
     log = get_object_or_404(AIAssignmentLog, id=log_id)
+    project_id = log.project.id
     log.status = 'rejected'
     log.reviewed_by = request.user
     log.save()
@@ -150,7 +167,7 @@ def reject_recommendation(request, log_id):
         request,
         f'Recommendation for {log.recommended_employee.get_full_name()} rejected.'
     )
-    return redirect('/ai/')
+    return redirect(f'/ai/?project={project_id}')
 
 
 @login_required
