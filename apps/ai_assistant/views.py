@@ -48,42 +48,51 @@ def run_ai_assignment(request, project_id):
 
     project = get_object_or_404(Project, id=project_id)
 
-    if request.method == 'POST':
-        recommendations = assign_employees_to_project(project)
+    # Skip if pending recommendations already exist for this project
+    already_has_recommendations = AIAssignmentLog.objects.filter(
+        project=project,
+        status='pending'
+    ).exists()
 
-        if not recommendations:
-            messages.warning(
-                request,
-                'AI could not generate recommendations. '
-                'Check if there are available workers.'
-            )
-            return redirect('/ai/')
-
-        # Save recommendations
-        created = 0
-        for rec in recommendations:
-            try:
-                employee = User.objects.get(id=rec['employee_id'])
-                AIAssignmentLog.objects.create(
-                    project=project,
-                    recommended_employee=employee,
-                    match_score=rec.get('match_score', 0),
-                    ai_rationale=rec.get('rationale', ''),
-                    factors_used=rec,
-                )
-                created += 1
-            except User.DoesNotExist:
-                continue
-
-        messages.success(
+    if already_has_recommendations:
+        messages.info(
             request,
-            f'AI generated {created} recommendation(s) for {project.name}.'
+            f'AI recommendations for "{project.name}" already exist. '
+            f'Please review or reject them first.'
         )
         return redirect('/ai/')
 
-    return render(request, 'ai_assistant/confirm_assign.html', {
-        'project': project
-    })
+    # Auto-run on GET — no form/POST required
+    recommendations = assign_employees_to_project(project)
+
+    if not recommendations:
+        messages.warning(
+            request,
+            'AI could not generate recommendations. '
+            'Check if there are available workers.'
+        )
+        return redirect('/ai/')
+
+    created = 0
+    for rec in recommendations:
+        try:
+            employee = User.objects.get(id=rec['employee_id'])
+            AIAssignmentLog.objects.create(
+                project=project,
+                recommended_employee=employee,
+                match_score=rec.get('match_score', 0),
+                ai_rationale=rec.get('rationale', ''),
+                factors_used=rec,
+            )
+            created += 1
+        except User.DoesNotExist:
+            continue
+
+    messages.success(
+        request,
+        f'AI generated {created} recommendation(s) for "{project.name}".'
+    )
+    return redirect('/ai/')
 
 
 @login_required
