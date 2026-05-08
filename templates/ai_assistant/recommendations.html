@@ -11,7 +11,7 @@
             <i class="bi bi-robot text-info"></i> AI Assignment
         </h5>
         <small class="text-muted">
-            Claude AI recommends best workers for projects
+            AI recommends best workers for projects
         </small>
     </div>
     {% if pending_count > 0 %}
@@ -23,40 +23,42 @@
 
 <div class="row g-3">
 
-    <!-- Run AI Assignment -->
+    <!-- Project List -->
     <div class="col-md-4">
         <div class="stat-card">
             <h6 class="fw-bold mb-3">
                 <i class="bi bi-play-circle text-success"></i>
-                Run AI Assignment
+                Active Projects
             </h6>
             <p class="text-muted" style="font-size:13px;">
-                Select a project and let Claude AI
-                recommend the best available workers
-                based on skills, performance,
-                attendance, and workload.
+                Click a project to view or generate
+                AI recommendations for it.
             </p>
             {% for project in active_projects %}
-            <div class="border rounded p-2 mb-2
-                        d-flex justify-content-between
-                        align-items-center">
-                <div>
-                    <div class="fw-semibold" style="font-size:13px;">
-                        {{ project.name }}
+            <a href="/ai/assign/{{ project.id }}/"
+               class="text-decoration-none text-dark">
+                <div class="border rounded p-2 mb-2
+                            d-flex justify-content-between
+                            align-items-center
+                            {% if selected_project.id == project.id %}bg-info bg-opacity-10 border-info{% endif %}"
+                     style="cursor:pointer; transition: background 0.15s;"
+                     onmouseover="this.style.background='#f0f9ff'"
+                     onmouseout="this.style.background={% if selected_project.id == project.id %}'rgba(13,202,240,0.1)'{% else %}''{% endif %}">
+                    <div>
+                        <div class="fw-semibold" style="font-size:13px;">
+                            {{ project.name }}
+                        </div>
+                        <small class="text-muted">
+                            {{ project.get_phase_display }}
+                        </small>
                     </div>
-                    <small class="text-muted">
-                        {{ project.get_phase_display }}
-                    </small>
+                    {% if selected_project.id == project.id %}
+                    <i class="bi bi-chevron-right text-info fw-bold"></i>
+                    {% else %}
+                    <i class="bi bi-chevron-right text-muted"></i>
+                    {% endif %}
                 </div>
-                <form method="POST"
-                      action="/ai/assign/{{ project.id }}/">
-                    {% csrf_token %}
-                    <button type="submit"
-                            class="btn btn-info btn-sm text-white">
-                        <i class="bi bi-robot"></i> Run
-                    </button>
-                </form>
-            </div>
+            </a>
             {% empty %}
             <div class="empty-state">
                 <i class="bi bi-building"></i>
@@ -76,9 +78,25 @@
             <h6 class="fw-bold mb-3">
                 <i class="bi bi-clock text-warning"></i>
                 Pending Recommendations
+                {% if selected_project %}
+                <span class="text-muted fw-normal"
+                      style="font-size:13px;">
+                    — {{ selected_project.name }}
+                </span>
+                {% endif %}
             </h6>
-            {% for log in recent_logs %}
-            {% if log.status == 'pending' %}
+
+            {% if not selected_project %}
+            <!-- No project selected yet -->
+            <div class="text-center text-muted py-5">
+                <i class="bi bi-arrow-left-circle fs-1 mb-3 d-block"></i>
+                <p>Select a project on the left to view<br>
+                   its AI recommendations.</p>
+            </div>
+
+            {% else %}
+            <!-- Show recommendations for selected project -->
+            {% for log in pending_logs %}
             <div class="border rounded p-3 mb-2">
                 <div class="d-flex justify-content-between
                             align-items-start">
@@ -121,13 +139,18 @@
                     </div>
                 </div>
             </div>
-            {% endif %}
             {% empty %}
-            <div class="empty-state">
-                <i class="bi bi-robot"></i>
-                <p>No pending recommendations.</p>
+            <div class="text-center text-muted py-5">
+                <i class="bi bi-robot fs-1 mb-3 d-block text-info"></i>
+                <p>No pending recommendations for<br>
+                   <strong>{{ selected_project.name }}</strong>.</p>
+                <p style="font-size:13px;">
+                    Click the project again to generate new ones.
+                </p>
             </div>
             {% endfor %}
+            {% endif %}
+
         </div>
     </div>
 
@@ -190,17 +213,3 @@
 
 </div>
 {% endblock %}
-```
-
----
-
-## Step 13h — Update `.env` File
-
-Make sure your `.env` has the Claude API key:
-```
-ANTHROPIC_API_KEY=your-claude-api-key-here
-```
-
-Get your API key from:
-```
-https://console.anthropic.com

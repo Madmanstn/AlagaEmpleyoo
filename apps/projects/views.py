@@ -33,7 +33,6 @@ def project_detail(request, pk):
     ).select_related('employee')
     tasks = project.tasks.all().order_by('due_date')
 
-    # Pass project to TaskForm
     task_form = TaskForm(project=project)
 
     context = {
@@ -70,6 +69,32 @@ def project_create(request):
 
 
 @login_required
+def project_edit(request, pk):
+    if not request.user.is_hr():
+        messages.error(request, 'Only HR Managers can edit projects.')
+        return redirect('/projects/')
+
+    project = get_object_or_404(Project, pk=pk)
+    form = ProjectForm(request.POST or None, instance=project)
+
+    if request.method == 'POST':
+        if form.is_valid():
+            form.save()
+            messages.success(
+                request,
+                f'Project "{project.name}" updated successfully.'
+            )
+            return redirect(f'/projects/{project.pk}/')
+        else:
+            messages.error(request, 'Please correct the errors below.')
+
+    return render(request, 'projects/edit.html', {
+        'form': form,
+        'project': project,
+    })
+
+
+@login_required
 def project_assign(request, pk):
     if request.user.role not in ['admin', 'hr_manager']:
         messages.error(request, 'Only HR Managers can assign workers.')
@@ -92,7 +117,6 @@ def project_assign(request, pk):
         else:
             messages.error(request, 'Please correct the errors below.')
 
-    # Get available workers
     assigned_ids = project.assignments.filter(
         is_active=True
     ).values_list('employee_id', flat=True)
@@ -133,7 +157,6 @@ def task_create(request, pk):
         if form.is_valid():
             task = form.save(commit=False)
             task.project = project
-            # ✅ Set default status if empty
             if not task.status:
                 task.status = 'pending'
             task.save()
@@ -142,13 +165,9 @@ def task_create(request, pk):
                 f'Task "{task.title}" added successfully.'
             )
         else:
-            # ✅ Show exact field errors
             for field, errors in form.errors.items():
                 for error in errors:
-                    messages.error(
-                        request,
-                        f'{field}: {error}'
-                    )
+                    messages.error(request, f'{field}: {error}')
 
     return redirect(f'/projects/{pk}/')
 
