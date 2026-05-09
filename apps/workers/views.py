@@ -5,14 +5,24 @@ from django.contrib import messages
 
 @login_required
 def my_profile(request):
+    from apps.projects.models import ProjectAssignment
+    from django.db.models import Sum
+
     user = request.user
     try:
         profile = user.profile
     except Exception:
         profile = None
 
+    # Calculate live workload from active assignments
+    current_workload = ProjectAssignment.objects.filter(
+        employee=user,
+        is_active=True
+    ).aggregate(total=Sum('estimated_hours'))['total'] or 0.0
+
     context = {
         'profile': profile,
+        'current_workload': current_workload,
     }
     return render(request, 'workers/my_profile.html', context)
 
@@ -25,33 +35,23 @@ def my_attendance(request):
 
     today = date.today()
 
-    # Get all attendance records
     records = AttendanceRecord.objects.filter(
         employee=request.user
     ).order_by('-date')
 
-    # Monthly summary
     current_month_records = records.filter(
         date__year=today.year,
         date__month=today.month
     )
 
-    present_count = current_month_records.filter(
-        status='present'
-    ).count()
-    late_count = current_month_records.filter(
-        status='late'
-    ).count()
-    absent_count = current_month_records.filter(
-        status='absent'
-    ).count()
+    present_count = current_month_records.filter(status='present').count()
+    late_count = current_month_records.filter(status='late').count()
+    absent_count = current_month_records.filter(status='absent').count()
     total_days = current_month_records.count()
 
     attendance_rate = 0
     if total_days > 0:
-        attendance_rate = round(
-            (present_count / total_days) * 100, 1
-        )
+        attendance_rate = round((present_count / total_days) * 100, 1)
 
     context = {
         'records': records[:30],
@@ -62,11 +62,7 @@ def my_attendance(request):
         'attendance_rate': attendance_rate,
         'current_month': today.strftime('%B %Y'),
     }
-    return render(
-        request,
-        'workers/my_attendance.html',
-        context
-    )
+    return render(request, 'workers/my_attendance.html', context)
 
 
 @login_required
@@ -76,30 +72,17 @@ def my_performance(request):
 
     user = request.user
 
-    kpis = KPI.objects.filter(
-        employee=user
-    ).order_by('-created_at')
+    kpis = KPI.objects.filter(employee=user).order_by('-created_at')
+    ratings = SupervisorRating.objects.filter(employee=user).order_by('-created_at')
+    goals = PerformanceGoal.objects.filter(employee=user).order_by('-created_at')
 
-    ratings = SupervisorRating.objects.filter(
-        employee=user
-    ).order_by('-created_at')
-
-    goals = PerformanceGoal.objects.filter(
-        employee=user
-    ).order_by('-created_at')
-
-    # Calculate averages
     avg_kpi = 0
     if kpis.exists():
-        avg_kpi = round(
-            sum(k.kpi_score for k in kpis) / kpis.count(), 1
-        )
+        avg_kpi = round(sum(k.kpi_score for k in kpis) / kpis.count(), 1)
 
     avg_rating = 0
     if ratings.exists():
-        avg_rating = round(
-            sum(r.overall_score for r in ratings) / ratings.count(), 1
-        )
+        avg_rating = round(sum(r.overall_score for r in ratings) / ratings.count(), 1)
 
     context = {
         'kpis': kpis,
@@ -108,11 +91,7 @@ def my_performance(request):
         'avg_kpi': avg_kpi,
         'avg_rating': avg_rating,
     }
-    return render(
-        request,
-        'workers/my_performance.html',
-        context
-    )
+    return render(request, 'workers/my_performance.html', context)
 
 
 @login_required
@@ -135,11 +114,7 @@ def my_assignment(request):
         'assignments': assignments,
         'past_assignments': past_assignments,
     }
-    return render(
-        request,
-        'workers/my_assignment.html',
-        context
-    )
+    return render(request, 'workers/my_assignment.html', context)
 
 
 @login_required
@@ -167,31 +142,20 @@ def my_tasks(request):
             is_completed=True
         ).count(),
     }
-    return render(
-        request,
-        'workers/my_tasks.html',
-        context
-    )
+    return render(request, 'workers/my_tasks.html', context)
 
 
 @login_required
 def complete_task(request, task_id):
     from apps.projects.models import Task
 
-    task = get_object_or_404(
-        Task,
-        id=task_id,
-        assigned_to=request.user
-    )
+    task = get_object_or_404(Task, id=task_id, assigned_to=request.user)
 
     if request.method == 'POST':
         task.is_completed = True
         task.status = 'completed'
         task.save()
-        messages.success(
-            request,
-            f'Task "{task.title}" marked as completed!'
-        )
+        messages.success(request, f'Task "{task.title}" marked as completed!')
     return redirect('/my-profile/tasks/')
 
 
@@ -205,7 +169,6 @@ def my_skills(request):
     except Exception:
         skills = []
 
-    # Group skills by category
     skills_by_category = {}
     for skill in skills:
         category = skill.category or 'General'
