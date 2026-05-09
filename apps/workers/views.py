@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.db import models
 
 
 @login_required
@@ -100,14 +101,20 @@ def my_assignment(request):
 
     user = request.user
 
+    # Only show assignments where the project is still active/planning
     assignments = ProjectAssignment.objects.filter(
         employee=user,
         is_active=True
+    ).exclude(
+        project__status__in=['completed', 'cancelled']
     ).select_related('project')
 
+    # Past = inactive assignments OR completed/cancelled projects
     past_assignments = ProjectAssignment.objects.filter(
-        employee=user,
-        is_active=False
+        employee=user
+    ).filter(
+        models.Q(is_active=False) |
+        models.Q(project__status__in=['completed', 'cancelled'])
     ).select_related('project').order_by('-assigned_date')[:5]
 
     context = {
