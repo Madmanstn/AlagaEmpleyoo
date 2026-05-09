@@ -193,3 +193,27 @@ def complete_task(request, task_id):
             f'Task "{task.title}" marked as completed!'
         )
     return redirect('/my-profile/tasks/')
+
+
+@login_required
+def my_skills(request):
+    user = request.user
+
+    try:
+        profile = user.profile
+        skills = profile.skills.all().order_by('category', 'name')
+    except Exception:
+        skills = []
+
+    # Group skills by category
+    skills_by_category = {}
+    for skill in skills:
+        category = skill.category or 'General'
+        skills_by_category.setdefault(category, []).append(skill)
+
+    context = {
+        'skills': skills,
+        'skills_by_category': skills_by_category,
+        'skills_count': len(skills) if isinstance(skills, list) else skills.count(),
+    }
+    return render(request, 'workers/my_skills.html', context)
