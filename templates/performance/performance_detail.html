@@ -66,7 +66,6 @@
         Employee Performance KPIs Analysis
     </p>
     <div class="row g-3 justify-content-center text-center">
-
         <div class="col-6 col-md-2">
             <canvas id="chartProductivity" width="110" height="110"></canvas>
             <div class="mt-2" style="font-size:12px;">
@@ -103,7 +102,6 @@
                 <span class="fw-semibold">Safety Compliance</span>
             </div>
         </div>
-
     </div>
 
     <!-- Legend -->
@@ -204,50 +202,6 @@
                         {% empty %}
                         <tr>
                             <td colspan="5" class="text-center text-muted py-3">No ratings yet</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-
-    <!-- Performance Goals -->
-    <div class="col-12">
-        <div class="stat-card">
-            <h6 class="mb-3 fw-bold">
-                <i class="bi bi-bullseye text-success"></i>
-                Performance Goals
-            </h6>
-            <div class="table-responsive">
-                <table class="table table-sm table-hover">
-                    <thead class="table-light">
-                        <tr>
-                            <th>Goal</th>
-                            <th>Target Date</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for goal in goals %}
-                        <tr>
-                            <td>{{ goal.title }}</td>
-                            <td>{{ goal.target_date|default:"—" }}</td>
-                            <td>
-                                {% if goal.status == 'achieved' %}
-                                    <span class="badge bg-success">Achieved</span>
-                                {% elif goal.status == 'in_progress' %}
-                                    <span class="badge bg-primary">In Progress</span>
-                                {% elif goal.status == 'missed' %}
-                                    <span class="badge bg-danger">Missed</span>
-                                {% else %}
-                                    <span class="badge bg-secondary">Pending</span>
-                                {% endif %}
-                            </td>
-                        </tr>
-                        {% empty %}
-                        <tr>
-                            <td colspan="3" class="text-center text-muted py-3">No goals set yet</td>
                         </tr>
                         {% endfor %}
                     </tbody>

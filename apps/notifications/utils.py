@@ -27,9 +27,9 @@ def notify_overload(employee, sender=None):
         link='/my-profile/assignment/',
         sender=sender,
     )
-    # Also notify HR managers
+    # Also notify HR managers and supervisors
     from apps.accounts.models import User
-    hr_managers = User.objects.filter(role__in=['admin', 'hr_manager'])
+    hr_managers = User.objects.filter(role__in=['admin', 'hr_manager', 'supervisor'])
     for hr in hr_managers:
         send_notification(
             recipient=hr,
@@ -43,7 +43,7 @@ def notify_overload(employee, sender=None):
 
 def notify_absent(employee, date, sender=None):
     from apps.accounts.models import User
-    hr_managers = User.objects.filter(role__in=['admin', 'hr_manager'])
+    hr_managers = User.objects.filter(role__in=['admin', 'hr_manager', 'supervisor'])
     for hr in hr_managers:
         send_notification(
             recipient=hr,

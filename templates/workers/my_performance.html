@@ -46,7 +46,6 @@
         Employee Performance KPIs Analysis
     </p>
     <div class="row g-3 justify-content-center text-center">
-
         <div class="col-6 col-md-2">
             <canvas id="chartProductivity" width="110" height="110"></canvas>
             <div class="mt-2" style="font-size:12px;">
@@ -83,7 +82,6 @@
                 <span class="fw-semibold">Safety Compliance</span>
             </div>
         </div>
-
     </div>
 
     <!-- Legend -->
@@ -158,9 +156,9 @@
         </div>
     </div>
 
-    <!-- KPI Records + Goals -->
+    <!-- KPI Records -->
     <div class="col-md-6">
-        <div class="stat-card mb-3">
+        <div class="stat-card">
             <h6 class="fw-bold mb-3">
                 <i class="bi bi-graph-up text-success"></i>
                 My KPI Records
@@ -201,41 +199,6 @@
                     </tbody>
                 </table>
             </div>
-        </div>
-
-        <!-- Goals -->
-        <div class="stat-card">
-            <h6 class="fw-bold mb-3">
-                <i class="bi bi-bullseye text-info"></i>
-                My Goals
-            </h6>
-            {% for goal in goals %}
-            <div class="d-flex justify-content-between align-items-start border rounded p-2 mb-2">
-                <div>
-                    <div class="fw-semibold" style="font-size:13px;">{{ goal.title }}</div>
-                    <small class="text-muted">Due: {{ goal.target_date }}</small>
-                    {% if goal.is_ai_suggested %}
-                    <span class="badge bg-info ms-1" style="font-size:10px;">
-                        <i class="bi bi-robot"></i> AI
-                    </span>
-                    {% endif %}
-                </div>
-                {% if goal.status == 'achieved' %}
-                    <span class="badge bg-success">Achieved</span>
-                {% elif goal.status == 'in_progress' %}
-                    <span class="badge bg-primary">In Progress</span>
-                {% elif goal.status == 'missed' %}
-                    <span class="badge bg-danger">Missed</span>
-                {% else %}
-                    <span class="badge bg-secondary">Pending</span>
-                {% endif %}
-            </div>
-            {% empty %}
-            <div class="empty-state">
-                <i class="bi bi-bullseye"></i>
-                <p>No goals set yet.</p>
-            </div>
-            {% endfor %}
         </div>
     </div>
 
@@ -282,7 +245,6 @@ function makeDonut(id, value, color) {
     });
 }
 
-// Use latest KPI record values for worker view
 makeDonut('chartProductivity',  {{ kpis.0.productivity }},      '#4361ee');
 makeDonut('chartEfficiency',    {{ kpis.0.efficiency }},         '#f77f00');
 makeDonut('chartAttendance',    {{ kpis.0.attendance_rate }},    '#2dc653');
