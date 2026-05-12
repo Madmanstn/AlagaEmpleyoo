@@ -1,0 +1,575 @@
+{% extends 'base.html' %}
+{% block page_title %}System Analytics{% endblock %}
+
+{% block content %}
+<style>
+  .sa-section-title {
+    font-size: 0.70rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #6c757d;
+    margin-bottom: 1rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 2px solid #e9ecef;
+  }
+  .sa-card {
+    background: #fff;
+    border-radius: 12px;
+    border: 1px solid #e9ecef;
+    padding: 1.2rem 1.4rem;
+    height: 100%;
+  }
+  .sa-stat-card {
+    background: #fff;
+    border-radius: 12px;
+    border: 1px solid #e9ecef;
+    padding: 1rem 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .sa-stat-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+  }
+  .sa-stat-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 2px;
+  }
+  .sa-stat-label {
+    font-size: 0.72rem;
+    color: #6c757d;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .sa-badge-row {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-top: 0.75rem;
+  }
+  .sa-badge {
+    font-size: 0.72rem;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 600;
+  }
+  .kpi-metric-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.6rem;
+    gap: 0.75rem;
+  }
+  .kpi-metric-label {
+    font-size: 0.75rem;
+    color: #495057;
+    width: 110px;
+    flex-shrink: 0;
+  }
+  .kpi-metric-bar {
+    flex: 1;
+    height: 8px;
+    background: #e9ecef;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .kpi-metric-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 1s ease;
+  }
+  .kpi-metric-val {
+    font-size: 0.75rem;
+    font-weight: 700;
+    width: 32px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+  canvas { max-width: 100%; }
+</style>
+
+<!-- Page Header -->
+<div class="d-flex align-items-center justify-content-between mb-4">
+  <div>
+    <h4 class="fw-bold mb-0">System Analytics</h4>
+    <small class="text-muted">Full system overview · {{ today|date:"F j, Y" }}</small>
+  </div>
+  <span class="badge bg-primary px-3 py-2" style="font-size:0.78rem;">
+    <i class="bi bi-people-fill me-1"></i> {{ total_workers }} Total Workers
+  </span>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SECTION 1: ATTENDANCE TODAY                        -->
+<!-- ═══════════════════════════════════════════════════ -->
+<p class="sa-section-title"><i class="bi bi-clock me-1"></i> Attendance · Today</p>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="sa-stat-card">
+      <div class="sa-stat-icon" style="background:#d1fae5; color:#059669;">
+        <i class="bi bi-check-circle-fill"></i>
+      </div>
+      <div>
+        <div class="sa-stat-value" style="color:#059669;">{{ present_today }}</div>
+        <div class="sa-stat-label">Present</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="sa-stat-card">
+      <div class="sa-stat-icon" style="background:#fef3c7; color:#d97706;">
+        <i class="bi bi-clock-history"></i>
+      </div>
+      <div>
+        <div class="sa-stat-value" style="color:#d97706;">{{ late_today }}</div>
+        <div class="sa-stat-label">Late</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="sa-stat-card">
+      <div class="sa-stat-icon" style="background:#fee2e2; color:#dc2626;">
+        <i class="bi bi-x-circle-fill"></i>
+      </div>
+      <div>
+        <div class="sa-stat-value" style="color:#dc2626;">{{ absent_today }}</div>
+        <div class="sa-stat-label">Absent</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="sa-stat-card">
+      <div class="sa-stat-icon" style="background:#ede9fe; color:#7c3aed;">
+        <i class="bi bi-calendar-x"></i>
+      </div>
+      <div>
+        <div class="sa-stat-value" style="color:#7c3aed;">{{ on_leave_today }}</div>
+        <div class="sa-stat-label">On Leave</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Attendance Rate + Monthly Trend -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="sa-card d-flex flex-column align-items-center justify-content-center text-center" style="min-height:220px;">
+      <div style="font-size:3rem; font-weight:800; color:{% if overall_attendance_rate >= 80 %}#059669{% elif overall_attendance_rate >= 60 %}#d97706{% else %}#dc2626{% endif %};">
+        {{ overall_attendance_rate }}%
+      </div>
+      <div class="text-muted" style="font-size:0.8rem; margin-top:4px;">Overall Attendance Rate</div>
+      <div class="sa-badge-row justify-content-center mt-3">
+        <span class="sa-badge" style="background:#d1fae5;color:#065f46;">{{ leave_approved }} Approved Leaves</span>
+        <span class="sa-badge" style="background:#fef3c7;color:#92400e;">{{ leave_pending }} Pending</span>
+        <span class="sa-badge" style="background:#fee2e2;color:#991b1b;">{{ leave_denied }} Denied</span>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="sa-card">
+      <div class="fw-semibold mb-3" style="font-size:0.82rem;">Monthly Attendance Trend (Last 6 Months)</div>
+      <canvas id="attendanceTrendChart" height="160"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Late Workers + Leave by Type -->
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <div class="sa-card">
+      <div class="fw-semibold mb-3" style="font-size:0.82rem;">Most Frequent Late Arrivals</div>
+      <canvas id="lateWorkersChart" height="180"></canvas>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="sa-card">
+      <div class="fw-semibold mb-3" style="font-size:0.82rem;">Leave Requests by Type</div>
+      <canvas id="leaveTypeChart" height="180"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SECTION 2: WORKFORCE                               -->
+<!-- ═══════════════════════════════════════════════════ -->
+<p class="sa-section-title"><i class="bi bi-people me-1"></i> Workforce</p>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="sa-stat-card">
+      <div class="sa-stat-icon" style="background:#d1fae5;color:#059669;"><i class="bi bi-person-check-fill"></i></div>
+      <div>
+        <div class="sa-stat-value" style="color:#059669;">{{ available_workers }}</div>
+        <div class="sa-stat-label">Available</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="sa-stat-card">
+      <div class="sa-stat-icon" style="background:#fee2e2;color:#dc2626;"><i class="bi bi-exclamation-triangle-fill"></i></div>
+      <div>
+        <div class="sa-stat-value" style="color:#dc2626;">{{ overloaded_workers }}</div>
+        <div class="sa-stat-label">Overloaded</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="sa-stat-card">
+      <div class="sa-stat-icon" style="background:#ede9fe;color:#7c3aed;"><i class="bi bi-calendar-x"></i></div>
+      <div>
+        <div class="sa-stat-value" style="color:#7c3aed;">{{ on_leave_workers }}</div>
+        <div class="sa-stat-label">On Leave</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="sa-stat-card">
+      <div class="sa-stat-icon" style="background:#f3f4f6;color:#6b7280;"><i class="bi bi-person-dash-fill"></i></div>
+      <div>
+        <div class="sa-stat-value" style="color:#6b7280;">{{ inactive_workers }}</div>
+        <div class="sa-stat-label">Inactive</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-5">
+    <div class="sa-card">
+      <div class="fw-semibold mb-3" style="font-size:0.82rem;">Trade Distribution (Active Workers)</div>
+      <canvas id="tradeChart" height="200"></canvas>
+    </div>
+  </div>
+  <div class="col-md-7">
+    <div class="sa-card">
+      <div class="fw-semibold mb-3" style="font-size:0.82rem;">Experience Distribution</div>
+      <canvas id="expChart" height="200"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SECTION 3: PERFORMANCE                             -->
+<!-- ═══════════════════════════════════════════════════ -->
+<p class="sa-section-title"><i class="bi bi-bar-chart me-1"></i> Performance</p>
+
+<!-- KPI Averages -->
+<div class="row g-3 mb-3">
+  <div class="col-md-4">
+    <div class="sa-card">
+      <div class="fw-semibold mb-3" style="font-size:0.82rem;">System-wide KPI Averages</div>
+      <div class="text-center mb-3">
+        <span style="font-size:2.5rem;font-weight:800;color:{% if avg_kpi >= 75 %}#059669{% elif avg_kpi >= 50 %}#d97706{% else %}#dc2626{% endif %};">
+          {{ avg_kpi }}
+        </span>
+        <div class="text-muted" style="font-size:0.72rem;">Overall KPI Score</div>
+      </div>
+      <div class="kpi-metric-row">
+        <span class="kpi-metric-label">Productivity</span>
+        <div class="kpi-metric-bar"><div class="kpi-metric-fill" style="width:{{ avg_productivity }}%;background:#3b82f6;"></div></div>
+        <span class="kpi-metric-val">{{ avg_productivity }}</span>
+      </div>
+      <div class="kpi-metric-row">
+        <span class="kpi-metric-label">Efficiency</span>
+        <div class="kpi-metric-bar"><div class="kpi-metric-fill" style="width:{{ avg_efficiency }}%;background:#8b5cf6;"></div></div>
+        <span class="kpi-metric-val">{{ avg_efficiency }}</span>
+      </div>
+      <div class="kpi-metric-row">
+        <span class="kpi-metric-label">Quality of Work</span>
+        <div class="kpi-metric-bar"><div class="kpi-metric-fill" style="width:{{ avg_quality }}%;background:#06b6d4;"></div></div>
+        <span class="kpi-metric-val">{{ avg_quality }}</span>
+      </div>
+      <div class="kpi-metric-row">
+        <span class="kpi-metric-label">Collaboration</span>
+        <div class="kpi-metric-bar"><div class="kpi-metric-fill" style="width:{{ avg_collaboration }}%;background:#10b981;"></div></div>
+        <span class="kpi-metric-val">{{ avg_collaboration }}</span>
+      </div>
+      <div class="kpi-metric-row">
+        <span class="kpi-metric-label">Safety</span>
+        <div class="kpi-metric-bar"><div class="kpi-metric-fill" style="width:{{ avg_safety }}%;background:#f59e0b;"></div></div>
+        <span class="kpi-metric-val">{{ avg_safety }}</span>
+      </div>
+      <div class="kpi-metric-row">
+        <span class="kpi-metric-label">Attendance KPI</span>
+        <div class="kpi-metric-bar"><div class="kpi-metric-fill" style="width:{{ avg_attendance_kpi }}%;background:#ef4444;"></div></div>
+        <span class="kpi-metric-val">{{ avg_attendance_kpi }}</span>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="row g-3 h-100">
+      <div class="col-12">
+        <div class="sa-card">
+          <div class="fw-semibold mb-2" style="font-size:0.82rem;">Top 5 Performers</div>
+          <canvas id="topKpiChart" height="110"></canvas>
+        </div>
+      </div>
+      <div class="col-12">
+        <div class="sa-card">
+          <div class="fw-semibold mb-2" style="font-size:0.82rem;">Bottom 5 Performers (Needs Attention)</div>
+          <canvas id="bottomKpiChart" height="110"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="sa-card">
+      <div class="fw-semibold mb-3" style="font-size:0.82rem;">Performance Goals Status</div>
+      <canvas id="goalsChart" height="180"></canvas>
+      <div class="sa-badge-row mt-2">
+        <span class="sa-badge" style="background:#dbeafe;color:#1e40af;">{{ goals_ai }} AI-suggested</span>
+        <span class="sa-badge" style="background:#f3f4f6;color:#374151;">{{ goals_manual }} Manual</span>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="sa-card">
+      <div class="fw-semibold mb-3" style="font-size:0.82rem;">Supervisor Rating Trend by Period</div>
+      <canvas id="ratingTrendChart" height="180"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SECTION 4: PROJECTS & TASKS                        -->
+<!-- ═══════════════════════════════════════════════════ -->
+<p class="sa-section-title"><i class="bi bi-building me-1"></i> Projects & Tasks</p>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-sm-4 col-md-2">
+    <div class="sa-stat-card flex-column align-items-start gap-0" style="padding:1rem;">
+      <div class="sa-stat-value" style="color:#3b82f6;">{{ projects_planning }}</div>
+      <div class="sa-stat-label">Planning</div>
+    </div>
+  </div>
+  <div class="col-6 col-sm-4 col-md-2">
+    <div class="sa-stat-card flex-column align-items-start gap-0" style="padding:1rem;">
+      <div class="sa-stat-value" style="color:#059669;">{{ projects_active }}</div>
+      <div class="sa-stat-label">Active</div>
+    </div>
+  </div>
+  <div class="col-6 col-sm-4 col-md-2">
+    <div class="sa-stat-card flex-column align-items-start gap-0" style="padding:1rem;">
+      <div class="sa-stat-value" style="color:#d97706;">{{ projects_on_hold }}</div>
+      <div class="sa-stat-label">On Hold</div>
+    </div>
+  </div>
+  <div class="col-6 col-sm-4 col-md-2">
+    <div class="sa-stat-card flex-column align-items-start gap-0" style="padding:1rem;">
+      <div class="sa-stat-value" style="color:#6b7280;">{{ projects_completed }}</div>
+      <div class="sa-stat-label">Completed</div>
+    </div>
+  </div>
+  <div class="col-6 col-sm-4 col-md-2">
+    <div class="sa-stat-card flex-column align-items-start gap-0" style="padding:1rem;">
+      <div class="sa-stat-value" style="color:#dc2626;">{{ projects_cancelled }}</div>
+      <div class="sa-stat-label">Cancelled</div>
+    </div>
+  </div>
+  <div class="col-6 col-sm-4 col-md-2">
+    <div class="sa-stat-card flex-column align-items-start gap-0" style="padding:1rem;">
+      <div class="sa-stat-value" style="color:#dc2626;">{{ tasks_overdue }}</div>
+      <div class="sa-stat-label">Overdue Tasks</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-5">
+    <div class="sa-card">
+      <div class="fw-semibold mb-3" style="font-size:0.82rem;">Task Status Breakdown</div>
+      <canvas id="taskStatusChart" height="200"></canvas>
+    </div>
+  </div>
+  <div class="col-md-7">
+    <div class="sa-card">
+      <div class="fw-semibold mb-3" style="font-size:0.82rem;">Workers per Active Project</div>
+      <canvas id="projectWorkersChart" height="200"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="sa-card">
+      <div class="fw-semibold mb-3" style="font-size:0.82rem;">Assignment Method</div>
+      <canvas id="assignmentMethodChart" height="180"></canvas>
+      <div class="sa-badge-row mt-2">
+        <span class="sa-badge" style="background:#dbeafe;color:#1e40af;"><i class="bi bi-robot me-1"></i>{{ ai_assignments }} AI Assigned</span>
+        <span class="sa-badge" style="background:#f3f4f6;color:#374151;"><i class="bi bi-person me-1"></i>{{ manual_assignments }} Manual</span>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="sa-card">
+      <div class="fw-semibold mb-3" style="font-size:0.82rem;">Active Projects by Phase</div>
+      <canvas id="phaseChart" height="180"></canvas>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+const COLORS = {
+  green:  '#059669', greenL: '#d1fae5',
+  yellow: '#d97706', yellowL: '#fef3c7',
+  red:    '#dc2626', redL:   '#fee2e2',
+  blue:   '#3b82f6', blueL:  '#dbeafe',
+  purple: '#7c3aed', purpleL:'#ede9fe',
+  cyan:   '#06b6d4', gray:   '#6b7280',
+  teal:   '#0d9488', orange: '#f97316',
+  pink:   '#ec4899',
+};
+const PALETTE = [COLORS.blue, COLORS.green, COLORS.yellow, COLORS.red, COLORS.purple, COLORS.cyan, COLORS.orange, COLORS.pink];
+const gridColor = 'rgba(0,0,0,0.05)';
+const baseFont = { family: 'inherit', size: 11 };
+
+// ── 1. Monthly Attendance Trend ─────────────────────
+new Chart(document.getElementById('attendanceTrendChart'), {
+  type: 'line',
+  data: {
+    labels: {{ month_labels|safe }},
+    datasets: [
+      { label: 'Present',  data: {{ monthly_present|safe }},  borderColor: COLORS.green,  backgroundColor: 'rgba(5,150,105,0.08)', fill: true, tension: 0.4, pointRadius: 3 },
+      { label: 'Late',     data: {{ monthly_late|safe }},     borderColor: COLORS.yellow, backgroundColor: 'rgba(217,119,6,0.08)',  fill: true, tension: 0.4, pointRadius: 3 },
+      { label: 'Absent',   data: {{ monthly_absent|safe }},   borderColor: COLORS.red,    backgroundColor: 'rgba(220,38,38,0.08)', fill: true, tension: 0.4, pointRadius: 3 },
+      { label: 'On Leave', data: {{ monthly_on_leave|safe }}, borderColor: COLORS.purple, backgroundColor: 'rgba(124,58,237,0.08)',fill: true, tension: 0.4, pointRadius: 3 },
+    ]
+  },
+  options: { responsive: true, plugins: { legend: { labels: { font: baseFont } } }, scales: { x: { grid: { color: gridColor } }, y: { beginAtZero: true, grid: { color: gridColor } } } }
+});
+
+// ── 2. Late Workers ─────────────────────────────────
+new Chart(document.getElementById('lateWorkersChart'), {
+  type: 'bar',
+  data: {
+    labels: {{ late_worker_labels|safe }},
+    datasets: [{ label: 'Late Count', data: {{ late_worker_counts|safe }}, backgroundColor: COLORS.yellow, borderRadius: 6 }]
+  },
+  options: { indexAxis: 'y', responsive: true, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, grid: { color: gridColor } }, y: { grid: { display: false } } } }
+});
+
+// ── 3. Leave by Type ────────────────────────────────
+new Chart(document.getElementById('leaveTypeChart'), {
+  type: 'doughnut',
+  data: {
+    labels: {{ leave_type_labels|safe }},
+    datasets: [{ data: {{ leave_type_counts|safe }}, backgroundColor: PALETTE, borderWidth: 2, borderColor: '#fff' }]
+  },
+  options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { font: baseFont, padding: 10 } } } }
+});
+
+// ── 4. Trade Distribution ───────────────────────────
+new Chart(document.getElementById('tradeChart'), {
+  type: 'doughnut',
+  data: {
+    labels: {{ trade_labels|safe }},
+    datasets: [{ data: {{ trade_counts|safe }}, backgroundColor: PALETTE, borderWidth: 2, borderColor: '#fff' }]
+  },
+  options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { font: baseFont, padding: 8 } } } }
+});
+
+// ── 5. Experience Distribution ──────────────────────
+new Chart(document.getElementById('expChart'), {
+  type: 'bar',
+  data: {
+    labels: ['0–2 yrs', '3–5 yrs', '6–10 yrs', '10+ yrs'],
+    datasets: [{ label: 'Workers', data: [{{ exp_0_2 }}, {{ exp_3_5 }}, {{ exp_6_10 }}, {{ exp_10_plus }}], backgroundColor: [COLORS.blueL, COLORS.blue, COLORS.purple, COLORS.purpleL].map((c,i)=>[COLORS.cyan,COLORS.blue,COLORS.purple,COLORS.orange][i]), borderRadius: 6 }]
+  },
+  options: { responsive: true, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: gridColor } } } }
+});
+
+// ── 6. Top KPI ──────────────────────────────────────
+new Chart(document.getElementById('topKpiChart'), {
+  type: 'bar',
+  data: {
+    labels: {{ top_kpi_labels|safe }},
+    datasets: [{ label: 'KPI Score', data: {{ top_kpi_scores|safe }}, backgroundColor: COLORS.green, borderRadius: 6 }]
+  },
+  options: { indexAxis: 'y', responsive: true, plugins: { legend: { display: false } }, scales: { x: { min: 0, max: 100, grid: { color: gridColor } }, y: { grid: { display: false } } } }
+});
+
+// ── 7. Bottom KPI ───────────────────────────────────
+new Chart(document.getElementById('bottomKpiChart'), {
+  type: 'bar',
+  data: {
+    labels: {{ bottom_kpi_labels|safe }},
+    datasets: [{ label: 'KPI Score', data: {{ bottom_kpi_scores|safe }}, backgroundColor: COLORS.red, borderRadius: 6 }]
+  },
+  options: { indexAxis: 'y', responsive: true, plugins: { legend: { display: false } }, scales: { x: { min: 0, max: 100, grid: { color: gridColor } }, y: { grid: { display: false } } } }
+});
+
+// ── 8. Goals Status ─────────────────────────────────
+new Chart(document.getElementById('goalsChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Pending', 'In Progress', 'Achieved', 'Missed'],
+    datasets: [{ data: [{{ goals_pending }}, {{ goals_in_progress }}, {{ goals_achieved }}, {{ goals_missed }}], backgroundColor: [COLORS.gray, COLORS.blue, COLORS.green, COLORS.red], borderWidth: 2, borderColor: '#fff' }]
+  },
+  options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { font: baseFont, padding: 8 } } } }
+});
+
+// ── 9. Rating Trend ─────────────────────────────────
+new Chart(document.getElementById('ratingTrendChart'), {
+  type: 'line',
+  data: {
+    labels: {{ rating_period_labels|safe }},
+    datasets: [{ label: 'Avg Supervisor Rating', data: {{ rating_period_scores|safe }}, borderColor: COLORS.purple, backgroundColor: 'rgba(124,58,237,0.1)', fill: true, tension: 0.4, pointRadius: 4, pointBackgroundColor: COLORS.purple }]
+  },
+  options: { responsive: true, plugins: { legend: { labels: { font: baseFont } } }, scales: { x: { grid: { color: gridColor } }, y: { min: 0, max: 5, grid: { color: gridColor } } } }
+});
+
+// ── 10. Task Status ─────────────────────────────────
+new Chart(document.getElementById('taskStatusChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Pending', 'In Progress', 'Completed', 'Cancelled'],
+    datasets: [{ data: [{{ tasks_pending }}, {{ tasks_in_progress }}, {{ tasks_completed }}, {{ tasks_cancelled }}], backgroundColor: [COLORS.gray, COLORS.blue, COLORS.green, COLORS.red], borderWidth: 2, borderColor: '#fff' }]
+  },
+  options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { font: baseFont, padding: 8 } } } }
+});
+
+// ── 11. Workers per Project ─────────────────────────
+new Chart(document.getElementById('projectWorkersChart'), {
+  type: 'bar',
+  data: {
+    labels: {{ project_names|safe }},
+    datasets: [{ label: 'Workers Assigned', data: {{ project_worker_counts|safe }}, backgroundColor: COLORS.blue, borderRadius: 6 }]
+  },
+  options: { responsive: true, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: gridColor } } } }
+});
+
+// ── 12. Assignment Method ───────────────────────────
+new Chart(document.getElementById('assignmentMethodChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['AI Assigned', 'Manual'],
+    datasets: [{ data: [{{ ai_assignments }}, {{ manual_assignments }}], backgroundColor: [COLORS.blue, COLORS.gray], borderWidth: 2, borderColor: '#fff' }]
+  },
+  options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { font: baseFont, padding: 8 } } } }
+});
+
+// ── 13. Phase Distribution ──────────────────────────
+new Chart(document.getElementById('phaseChart'), {
+  type: 'bar',
+  data: {
+    labels: {{ phase_labels|safe }},
+    datasets: [{ label: 'Projects', data: {{ phase_counts|safe }}, backgroundColor: PALETTE, borderRadius: 6 }]
+  },
+  options: { responsive: true, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: gridColor } } } }
+});
+</script>
+{% endblock %}

@@ -78,6 +78,10 @@
        class="nav-item {% if '/projects/' in request.path %}active{% endif %}">
         <i class="bi bi-building"></i> Projects
     </a>
+    <a href="/dashboard/system/"
+       class="nav-item {% if '/dashboard/system/' in request.path %}active{% endif %}">
+        <i class="bi bi-graph-up"></i> Analytics
+    </a>
 
     {% if user.role != 'supervisor' %}
     <a href="/ai/"
