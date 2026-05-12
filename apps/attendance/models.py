@@ -53,7 +53,9 @@ class AttendanceRecord(models.Model):
     @property
     def is_late(self):
         if self.time_in:
-            return self.time_in.hour >= 8 and self.time_in.minute > 0
+            return self.time_in.hour > 9 or (
+                self.time_in.hour == 9 and self.time_in.minute > 0
+            )
         return False
 
 
