@@ -75,8 +75,8 @@ def time_in_view(request):
                 manila = pytz.timezone('Asia/Manila')
                 local_now = now.astimezone(manila)
                 status = 'late' if (
-                    local_now.hour > 8 or
-                    (local_now.hour == 8 and local_now.minute > 0)
+                    local_now.hour > 9 or
+                    (local_now.hour == 9 and local_now.minute > 0)
                 ) else 'present'
 
                 AttendanceRecord.objects.create(

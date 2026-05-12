@@ -78,10 +78,13 @@
        class="nav-item {% if '/projects/' in request.path %}active{% endif %}">
         <i class="bi bi-building"></i> Projects
     </a>
+
+    {% if user.role != 'supervisor' %}
     <a href="/ai/"
        class="nav-item {% if '/ai/' in request.path %}active{% endif %}">
         <i class="bi bi-robot"></i> AI Assignment
     </a>
+    {% endif %}
     
     <a href="/attendance/leaves/"
     class="nav-item {% if '/attendance/leaves' in request.path %}active{% endif %}">
