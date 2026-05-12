@@ -529,7 +529,7 @@ new Chart(document.getElementById('ratingTrendChart'), {
     labels: {{ rating_period_labels|safe }},
     datasets: [{ label: 'Avg Supervisor Rating', data: {{ rating_period_scores|safe }}, borderColor: COLORS.purple, backgroundColor: 'rgba(124,58,237,0.1)', fill: true, tension: 0.4, pointRadius: 4, pointBackgroundColor: COLORS.purple }]
   },
-  options: { responsive: true, plugins: { legend: { labels: { font: baseFont } } }, scales: { x: { grid: { color: gridColor } }, y: { min: 0, max: 5, grid: { color: gridColor } } } }
+  options: { responsive: true, plugins: { legend: { labels: { font: baseFont } } }, scales: { x: { grid: { color: gridColor } }, y: { min: 0, max: 10, grid: { color: gridColor } } } }
 });
 
 // ── 10. Task Status ─────────────────────────────────
