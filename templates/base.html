@@ -13,138 +13,177 @@
 
 <div class="d-flex">
 
-    <!-- Sidebar -->
+    <!-- ═══ SIDEBAR ═══ -->
     <div class="sidebar">
+
         <div class="sidebar-brand">
             <h5>AlagaEmpleyo</h5>
             <small>HR Management</small>
         </div>
 
-       <nav class="sidebar-nav">
+        <nav class="sidebar-nav">
 
-    <!-- Everyone sees Dashboard -->
-    <a href="/dashboard/"
-       class="nav-item {% if request.path == '/dashboard/' %}active{% endif %}">
-        <i class="bi bi-speedometer2"></i> Dashboard
-    </a>
+            <!-- Everyone sees Dashboard -->
+            <a href="/dashboard/"
+               class="nav-item {% if request.path == '/dashboard/' %}active{% endif %}">
+                <i class="bi bi-speedometer2"></i> Dashboard
+            </a>
 
-    {% if user.role == 'worker' %}
-    <!-- ── WORKER LINKS ── -->
-    <a href="/my-profile/"
-       class="nav-item {% if request.path == '/my-profile/' %}active{% endif %}">
-        <i class="bi bi-person"></i> My Profile
-    </a>
-    <a href="/my-profile/attendance/"
-       class="nav-item {% if 'my-profile/attendance' in request.path %}active{% endif %}">
-        <i class="bi bi-clock"></i> My Attendance
-    </a>
-    <a href="/my-profile/performance/"
-       class="nav-item {% if 'my-profile/performance' in request.path %}active{% endif %}">
-        <i class="bi bi-bar-chart"></i> My Performance
-    </a>
-    <a href="/my-profile/assignment/"
-       class="nav-item {% if 'my-profile/assignment' in request.path %}active{% endif %}">
-        <i class="bi bi-building"></i> My Assignment
-    </a>
-    <a href="/my-profile/tasks/"
-       class="nav-item {% if 'my-profile/tasks' in request.path %}active{% endif %}">
-        <i class="bi bi-list-task"></i> My Tasks
-    </a>
-    <a href="/attendance/leave/"
-    class="nav-item {% if '/attendance/leave/' in request.path %}active{% endif %}">
-        <i class="bi bi-calendar-x"></i> Request Leave
-    </a>
-    <a href="/attendance/my-leaves/"    
-    class="nav-item {% if 'my-leaves' in request.path %}active{% endif %}">
-        <i class="bi bi-calendar-check"></i> My Leaves
-    </a>
+            {% if user.role == 'worker' %}
+            <!-- ── WORKER LINKS ── -->
+            <a href="/my-profile/"
+               class="nav-item {% if request.path == '/my-profile/' %}active{% endif %}">
+                <i class="bi bi-person"></i> My Profile
+            </a>
+            <a href="/my-profile/attendance/"
+               class="nav-item {% if 'my-profile/attendance' in request.path %}active{% endif %}">
+                <i class="bi bi-clock"></i> My Attendance
+            </a>
+            <a href="/my-profile/performance/"
+               class="nav-item {% if 'my-profile/performance' in request.path %}active{% endif %}">
+                <i class="bi bi-bar-chart"></i> My Performance
+            </a>
+            <a href="/my-profile/assignment/"
+               class="nav-item {% if 'my-profile/assignment' in request.path %}active{% endif %}">
+                <i class="bi bi-building"></i> My Assignment
+            </a>
+            <a href="/my-profile/tasks/"
+               class="nav-item {% if 'my-profile/tasks' in request.path %}active{% endif %}">
+                <i class="bi bi-list-task"></i> My Tasks
+            </a>
+            <a href="/attendance/leave/"
+               class="nav-item {% if '/attendance/leave/' in request.path %}active{% endif %}">
+                <i class="bi bi-calendar-x"></i> Request Leave
+            </a>
+            <a href="/attendance/my-leaves/"
+               class="nav-item {% if 'my-leaves' in request.path %}active{% endif %}">
+                <i class="bi bi-calendar-check"></i> My Leaves
+            </a>
 
-
-    {% else %}
-    <!-- ── HR MANAGER / SUPERVISOR LINKS ── -->
-    <a href="/employees/"
-       class="nav-item {% if '/employees/' in request.path %}active{% endif %}">
-        <i class="bi bi-people"></i> Workers
-    </a>
-    <a href="/attendance/"
-       class="nav-item {% if '/attendance/' in request.path %}active{% endif %}">
-        <i class="bi bi-clock"></i> Attendance
-    </a>
-    <a href="/performance/"
-       class="nav-item {% if '/performance/' in request.path %}active{% endif %}">
-        <i class="bi bi-bar-chart"></i> Performance
-    </a>
-    <a href="/projects/"
-       class="nav-item {% if '/projects/' in request.path %}active{% endif %}">
-        <i class="bi bi-building"></i> Projects
-    </a>
-    <a href="/dashboard/system/"
-       class="nav-item {% if '/dashboard/system/' in request.path %}active{% endif %}">
-        <i class="bi bi-graph-up"></i> Analytics
-    </a>
-
-    {% if user.role != 'supervisor' %}
-    <a href="/ai/"
-       class="nav-item {% if '/ai/' in request.path %}active{% endif %}">
-        <i class="bi bi-robot"></i> AI Assignment
-    </a>
-    {% endif %}
-    
-    <a href="/attendance/leaves/"
-    class="nav-item {% if '/attendance/leaves' in request.path %}active{% endif %}">
-        <i class="bi bi-calendar-x"></i> Leave Requests
-        {% if pending_leaves_count > 0 %}
-        <span class="badge bg-warning text-dark ms-auto"
-            style="font-size:10px;">
-            {{ pending_leaves_count }}
-        </span>
-        {% endif %}
-    </a>
-    
-    <a href="/notifications/"
-       class="nav-item {% if '/notifications/' in request.path %}active{% endif %}">
-        <i class="bi bi-bell"></i>
-        <span>Notifications</span>
-        {% if unread_notifications_count > 0 %}
-        <span class="badge bg-danger ms-auto"
-              style="font-size:10px;">
-            {{ unread_notifications_count }}
-        </span>
-        {% endif %}
-    </a>
-
-    {% if user.is_hr %}
-    <!-- ── HR ONLY LINKS ── -->
-    <a href="/accounts/register/"
-       class="nav-item {% if '/accounts/register/' in request.path %}active{% endif %}">
-        <i class="bi bi-person-plus"></i> Add User
-    </a>
-    <a href="/accounts/users/"
-       class="nav-item {% if '/accounts/users/' in request.path %}active{% endif %}">
-        <i class="bi bi-people-fill"></i> Manage Users
-    </a>
-    {% endif %}
-
-    {% endif %}
-
-</nav>
-
-        <div class="sidebar-footer">
-            <a href="/accounts/profile/" class="nav-item">
-                <i class="bi bi-person"></i>
-                {% if user.get_full_name %}
-                    {{ user.get_full_name }}
-                {% else %}
-                    {{ user.username }}
+            {% else %}
+            <!-- ── HR MANAGER / SUPERVISOR LINKS ── -->
+            <a href="/employees/"
+               class="nav-item {% if '/employees/' in request.path %}active{% endif %}">
+                <i class="bi bi-people"></i> Workers
+            </a>
+            <a href="/attendance/"
+               class="nav-item {% if '/attendance/' in request.path %}active{% endif %}">
+                <i class="bi bi-clock"></i> Attendance
+            </a>
+            <a href="/performance/"
+               class="nav-item {% if '/performance/' in request.path %}active{% endif %}">
+                <i class="bi bi-bar-chart"></i> Performance
+            </a>
+            <a href="/projects/"
+               class="nav-item {% if '/projects/' in request.path %}active{% endif %}">
+                <i class="bi bi-building"></i> Projects
+            </a>
+            <a href="/attendance/leaves/"
+               class="nav-item {% if '/attendance/leaves' in request.path %}active{% endif %}">
+                <i class="bi bi-calendar-x"></i> Leave Requests
+                {% if pending_leaves_count > 0 %}
+                <span class="badge bg-warning text-dark ms-auto" style="font-size:10px;">
+                    {{ pending_leaves_count }}
+                </span>
                 {% endif %}
             </a>
-            <a href="/accounts/logout/" class="nav-item text-danger">
-                <i class="bi bi-box-arrow-right"></i> Logout
+            <a href="/notifications/"
+               class="nav-item {% if '/notifications/' in request.path %}active{% endif %}">
+                <i class="bi bi-bell"></i>
+                <span>Notifications</span>
+                {% if unread_notifications_count > 0 %}
+                <span class="badge bg-danger ms-auto" style="font-size:10px;">
+                    {{ unread_notifications_count }}
+                </span>
+                {% endif %}
             </a>
-        </div>
-    </div>
 
-    <!-- Main Content -->
+            {% if user.is_hr %}
+            <!-- ── HR ONLY LINKS ── -->
+            <a href="/accounts/register/"
+               class="nav-item {% if '/accounts/register/' in request.path %}active{% endif %}">
+                <i class="bi bi-person-plus"></i> Add User
+            </a>
+            <a href="/accounts/users/"
+               class="nav-item {% if '/accounts/users/' in request.path %}active{% endif %}">
+                <i class="bi bi-people-fill"></i> Manage Users
+            </a>
+            <a href="/ai/"
+               class="nav-item {% if '/ai/' in request.path %}active{% endif %}">
+                <i class="bi bi-robot"></i> AI Assignment
+            </a>
+            {% endif %}
+
+            {% endif %}
+
+        </nav>
+
+        <!-- ── SIDEBAR FOOTER: Profile + Logout ── -->
+        <div class="sidebar-footer">
+
+            <a href="/accounts/profile/" class="sidebar-profile-link">
+                <div class="d-flex align-items-center gap-3 px-3 py-3">
+
+                    <!-- Avatar -->
+                    {% if user.avatar %}
+                        <img src="{{ user.avatar.url }}"
+                             class="rounded-circle"
+                             width="40" height="40"
+                             style="object-fit:cover;
+                                    border:2px solid rgba(255,255,255,0.2);
+                                    flex-shrink:0;">
+                    {% else %}
+                        <div class="avatar-placeholder"
+                             style="width:40px; height:40px;
+                                    font-size:15px; flex-shrink:0;">
+                            {{ user.first_name|first }}{{ user.last_name|first }}
+                        </div>
+                    {% endif %}
+
+                    <!-- Name + Role -->
+                    <div style="min-width:0; flex:1;">
+                        <div style="font-size:13px; font-weight:600;
+                                    color:white; white-space:nowrap;
+                                    overflow:hidden; text-overflow:ellipsis;">
+                            {% if user.get_full_name %}
+                                {{ user.get_full_name }}
+                            {% else %}
+                                {{ user.username }}
+                            {% endif %}
+                        </div>
+                        <div style="font-size:11px; color:rgba(255,255,255,0.45);">
+                            {% if user.role == 'admin' %}Admin
+                            {% elif user.role == 'hr_manager' %}HR Manager
+                            {% elif user.role == 'supervisor' %}Supervisor
+                            {% elif user.role == 'worker' %}Worker
+                            {% else %}{{ user.role }}{% endif %}
+                            {% if user.role == 'worker' and user.profile %}
+                             · {{ user.profile.get_trade_display }}
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Arrow -->
+                    <i class="bi bi-chevron-right"
+                       style="color:rgba(255,255,255,0.3); font-size:12px; flex-shrink:0;">
+                    </i>
+
+                </div>
+            </a>
+
+            <!-- Logout -->
+            <a href="/accounts/logout/" class="nav-item logout-btn">
+                <i class="bi bi-box-arrow-right"></i>
+                <span>Logout</span>
+            </a>
+
+        </div>
+        <!-- END sidebar-footer -->
+
+    </div>
+    <!-- END sidebar -->
+
+    <!-- ═══ MAIN CONTENT ═══ -->
     <div class="main-content">
 
         <!-- Top Bar -->
@@ -152,7 +191,7 @@
             <h6 class="mb-0">{% block page_title %}Dashboard{% endblock %}</h6>
             <div class="topbar-right">
 
-                <!-- ✅ UPDATED — Notification bell in topbar -->
+                <!-- Notification Bell -->
                 <a href="/notifications/" class="position-relative me-2"
                    style="color: #666; text-decoration:none;">
                     <i class="bi bi-bell fs-5"></i>
@@ -182,6 +221,7 @@
                 </span>
             </div>
         </div>
+        <!-- END topbar -->
 
         <!-- Flash Messages -->
         {% if messages %}
@@ -198,10 +238,7 @@
                     <i class="bi bi-info-circle-fill me-2"></i>
                 {% endif %}
                 {{ message }}
-                <button type="button"
-                        class="btn-close"
-                        data-bs-dismiss="alert">
-                </button>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
             {% endfor %}
         </div>
@@ -213,13 +250,19 @@
         </div>
 
     </div>
-</div>
+    <!-- END main-content -->
 
+</div>
+<!-- END d-flex -->
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <!-- Chart.js -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 
 {% load static %}
 <script src="{% static 'js/main.js' %}"></script>
 {% block extra_js %}{% endblock %}
+
 </body>
 </html>

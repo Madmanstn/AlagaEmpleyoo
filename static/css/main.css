@@ -13,6 +13,7 @@ body {
 .sidebar {
   width: 240px;
   min-height: 100vh;
+  height: 100vh;
   background: #1a1f2e;
   display: flex;
   flex-direction: column;
@@ -20,12 +21,14 @@ body {
   top: 0;
   left: 0;
   z-index: 100;
+  overflow-y: auto;
 }
 
 .sidebar-brand {
   padding: 20px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   color: white;
+  flex-shrink: 0;
 }
 
 .sidebar-brand h5 {
@@ -42,6 +45,7 @@ body {
 .sidebar-nav {
   flex: 1;
   padding: 16px 0;
+  overflow-y: auto;
 }
 
 .nav-item {
@@ -66,9 +70,48 @@ body {
   border-right: 3px solid #4fc3f7;
 }
 
+/* ─── SIDEBAR FOOTER ─────────────────────────────── */
 .sidebar-footer {
-  padding: 16px 0;
+  flex-shrink: 0;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-bottom: 4px;
+}
+
+.sidebar-profile-link {
+  display: block;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+
+.sidebar-profile-link:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+/* ─── AVATAR PLACEHOLDER ─────────────────────────── */
+.avatar-placeholder {
+  background: linear-gradient(135deg, #4fc3f7, #0288d1);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: white;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+/* ─── LOGOUT BUTTON ──────────────────────────────── */
+.logout-btn {
+  color: rgba(255, 255, 255, 0.5) !important;
+  font-size: 13px;
+  padding: 10px 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.logout-btn:hover {
+  background: rgba(220, 53, 69, 0.15) !important;
+  color: #ff6b6b !important;
 }
 
 /* ─── MAIN CONTENT ───────────────────────────────── */
@@ -76,6 +119,7 @@ body {
   margin-left: 240px;
   flex: 1;
   min-height: 100vh;
+  width: calc(100% - 240px);
 }
 
 /* ─── TOPBAR ─────────────────────────────────────── */
@@ -89,6 +133,7 @@ body {
   position: sticky;
   top: 0;
   z-index: 99;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
 }
 
 .topbar-right {
@@ -157,7 +202,6 @@ body {
   font-size: 12px;
 }
 
-/* ─── CARDS ──────────────────────────────────────── */
 /* ─── STAT CARDS ─────────────────────────────────── */
 .stat-card {
   background: white;
@@ -165,6 +209,12 @@ body {
   padding: 20px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
   border: 1px solid #f0f0f0;
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.stat-card:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  transform: translateY(-2px);
 }
 
 .stat-icon {
@@ -192,9 +242,18 @@ body {
   margin-top: 2px;
 }
 
+/* ─── COLOR UTILITIES ────────────────────────────── */
 .bg-orange {
   background-color: #fd7e14 !important;
 }
+
 .bg-purple {
   background-color: #6f42c1 !important;
+}
+
+/* ─── DATETIME DISPLAY ───────────────────────────── */
+#current-datetime {
+  font-size: 13px;
+  color: #666;
+  white-space: nowrap;
 }
