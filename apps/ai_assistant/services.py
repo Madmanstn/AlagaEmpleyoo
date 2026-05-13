@@ -109,14 +109,18 @@ def analyze_employee_performance(employee):
     ]
 
     kpi_data = [
-        {
-            'period': k.period,
-            'score': k.kpi_score,
-            'completed': k.tasks_completed,
-            'total': k.tasks_total,
-        }
-        for k in kpis
-    ]
+    {
+        'period': k.period,
+        'score': k.kpi_score,
+        'productivity': k.productivity,
+        'efficiency': k.efficiency,
+        'quality_of_work': k.quality_of_work,
+        'team_collaboration': k.team_collaboration,
+        'safety_compliance': k.safety_compliance,
+        'attendance_rate': k.attendance_rate,
+    }
+    for k in kpis
+]
 
     try:
         profile = employee.profile
