@@ -30,7 +30,6 @@ def attendance_view(request):
     absent = records.filter(status='absent').count()
     on_leave = records.filter(status='on_leave').count()
 
-    # ✅ Get workers NOT yet timed in today
     timed_in_ids = records.values_list('employee_id', flat=True)
     not_timed_in = User.objects.filter(
         role='worker'
@@ -43,9 +42,10 @@ def attendance_view(request):
         'late': late,
         'absent': absent,
         'on_leave': on_leave,
-        'not_timed_in': not_timed_in,  # ✅ Add this
+        'not_timed_in': not_timed_in,
     }
     return render(request, 'attendance/record.html', context)
+
 
 # ─── TIME IN ──────────────────────────────────────
 @login_required
@@ -192,7 +192,6 @@ def leave_request_create(request):
             leave.employee = request.user
             leave.save()
 
-            # Notify HR
             try:
                 from apps.notifications.utils import send_notification
                 hr_managers = User.objects.filter(
@@ -292,8 +291,10 @@ def leave_review(request, pk):
             reviewed.reviewed_by = request.user
             reviewed.save()
 
-            # If approved mark attendance as on_leave
+            today = date.today()
+
             if reviewed.status == 'approved':
+                # Create attendance records for each leave day
                 current = reviewed.start_date
                 while current <= reviewed.end_date:
                     AttendanceRecord.objects.get_or_create(
@@ -305,6 +306,26 @@ def leave_review(request, pk):
                         }
                     )
                     current += timedelta(days=1)
+
+                # ✅ Update EmployeeProfile if leave covers today
+                if reviewed.start_date <= today <= reviewed.end_date:
+                    try:
+                        profile = reviewed.employee.profile
+                        profile.employment_status = 'on_leave'
+                        profile.save()
+                    except Exception:
+                        pass
+
+            elif reviewed.status == 'denied':
+                # ✅ Revert profile back to active if it was set to on_leave
+                if reviewed.start_date <= today <= reviewed.end_date:
+                    try:
+                        profile = reviewed.employee.profile
+                        if profile.employment_status == 'on_leave':
+                            profile.employment_status = 'active'
+                            profile.save()
+                    except Exception:
+                        pass
 
             # Notify worker
             try:
@@ -340,6 +361,7 @@ def leave_review(request, pk):
         'form': form,
     })
 
+
 # ─── MARK SINGLE WORKER ABSENT ────────────────────
 @login_required
 @supervisor_required
@@ -349,7 +371,6 @@ def mark_absent(request, worker_id):
         try:
             worker = User.objects.get(id=worker_id)
 
-            # Check if already has record
             existing = AttendanceRecord.objects.filter(
                 employee=worker,
                 date=today
@@ -386,12 +407,10 @@ def mark_absent_all(request):
     if request.method == 'POST':
         today = date.today()
 
-        # Get workers who already have records today
         timed_in_ids = AttendanceRecord.objects.filter(
             date=today
         ).values_list('employee_id', flat=True)
 
-        # Get all active workers NOT in the timed-in list
         absent_workers = User.objects.filter(
             role='worker'
         ).exclude(id__in=timed_in_ids)
@@ -406,7 +425,6 @@ def mark_absent_all(request):
             )
             count += 1
 
-            # Send notification to worker
             try:
                 from apps.notifications.utils import send_notification
                 send_notification(
