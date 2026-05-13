@@ -21,7 +21,7 @@ class RoleBasedAccessMiddleware:
     ]
 
     # Pages only accessible when not logged in
-    PUBLIC_PATHS = [
+    PUBLIC_PATHS = [    
         '/accounts/login/',
         '/accounts/logout/',
         '/admin/',

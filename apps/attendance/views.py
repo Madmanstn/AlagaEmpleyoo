@@ -180,7 +180,6 @@ def attendance_report_view(request):
         'summary': summary,
     })
 
-
 # ─── WORKER SUBMITS LEAVE REQUEST ─────────────────
 @login_required
 def leave_request_create(request):
@@ -192,14 +191,15 @@ def leave_request_create(request):
             leave.employee = request.user
             leave.save()
 
+          
             try:
                 from apps.notifications.utils import send_notification
-                hr_managers = User.objects.filter(
-                    role__in=['admin', 'hr_manager']
+                recipients = User.objects.filter(
+                    role__in=['admin', 'hr_manager', 'supervisor']
                 )
-                for hr in hr_managers:
+                for recipient in recipients:
                     send_notification(
-                        recipient=hr,
+                        recipient=recipient,
                         title=f'Leave Request: {request.user.get_full_name()}',
                         message=(
                             f'{request.user.get_full_name()} submitted a '
@@ -210,8 +210,8 @@ def leave_request_create(request):
                         link='/attendance/leaves/',
                         sender=request.user
                     )
-            except Exception:
-                pass
+            except Exception as e:
+                print(f"Notification error: {e}")
 
             messages.success(
                 request,
@@ -230,7 +230,6 @@ def leave_request_create(request):
         'attendance/leave_request.html',
         {'form': form}
     )
-
 
 # ─── WORKER VIEWS OWN LEAVE REQUESTS ──────────────
 @login_required
@@ -286,9 +285,44 @@ def leave_list(request):
 
 
 # ─── HR REVIEWS LEAVE REQUEST ─────────────────────
+# ─── HR/SUPERVISOR VIEWS ALL LEAVE REQUESTS ───────
 @login_required
-@not_worker
+def leave_list(request):
+    # ✅ Allow supervisors too
+    if request.user.role not in ['admin', 'hr_manager', 'supervisor']:
+        messages.error(request, 'Access denied.')
+        return redirect('/dashboard/')
+
+    leaves = LeaveRequest.objects.all().select_related(
+        'employee', 'reviewed_by'
+    ).order_by('-created_at')
+
+    status_filter = request.GET.get('status', '')
+    if status_filter:
+        leaves = leaves.filter(status=status_filter)
+
+    context = {
+        'leaves': leaves,
+        'status_filter': status_filter,
+        'pending_count': LeaveRequest.objects.filter(
+            status='pending'
+        ).count(),
+    }
+    return render(
+        request,
+        'attendance/leave_list.html',
+        context
+    )
+
+
+# ─── HR/SUPERVISOR REVIEWS LEAVE REQUEST ──────────
+@login_required
 def leave_review(request, pk):
+    # ✅ Allow supervisors too
+    if request.user.role not in ['admin', 'hr_manager', 'supervisor']:
+        messages.error(request, 'Access denied.')
+        return redirect('/dashboard/')
+
     leave = get_object_or_404(LeaveRequest, pk=pk)
     form = LeaveReviewForm(request.POST or None, instance=leave)
 
@@ -301,6 +335,7 @@ def leave_review(request, pk):
             today = date.today()
 
             if reviewed.status == 'approved':
+                from datetime import timedelta
                 current = reviewed.start_date
                 while current <= reviewed.end_date:
                     AttendanceRecord.objects.get_or_create(
@@ -313,7 +348,7 @@ def leave_review(request, pk):
                     )
                     current += timedelta(days=1)
 
-                if reviewed.start_date <= today <= reviewed.end_date:
+            if reviewed.start_date <= today <= reviewed.end_date:
                     try:
                         profile = reviewed.employee.profile
                         profile.employment_status = 'on_leave'
@@ -331,15 +366,17 @@ def leave_review(request, pk):
                     except Exception:
                         pass
 
+
             try:
                 from apps.notifications.utils import send_notification
-                status_text = reviewed.status
                 send_notification(
                     recipient=reviewed.employee,
-                    title=f'Leave Request {status_text.capitalize()}',
+                    title=f'Leave Request {reviewed.status.capitalize()}',
                     message=(
-                        f'Your leave request from {reviewed.start_date} '
-                        f'to {reviewed.end_date} has been {status_text}.'
+                        f'Your {reviewed.get_leave_type_display()} request '
+                        f'from {reviewed.start_date} to {reviewed.end_date} '
+                        f'has been {reviewed.status} by '
+                        f'{request.user.get_full_name()}.'
                     ),
                     notification_type='general',
                     link='/attendance/my-leaves/',
@@ -353,11 +390,6 @@ def leave_review(request, pk):
                 f'Leave request has been {reviewed.status}.'
             )
             return redirect('/attendance/leaves/')
-        else:
-            messages.error(
-                request,
-                'Please correct the errors below.'
-            )
 
     return render(request, 'attendance/leave_review.html', {
         'leave': leave,

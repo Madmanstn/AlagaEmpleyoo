@@ -7,6 +7,7 @@ def notification_count(request):
         ).count()
 
         pending_leaves = 0
+        # ✅ HR Managers AND Supervisors see pending count
         if request.user.role in ['admin', 'hr_manager', 'supervisor']:
             try:
                 from apps.attendance.models import LeaveRequest
