@@ -8,7 +8,6 @@ class AttendanceRecord(models.Model):
         ('present', 'Present'),
         ('late', 'Late'),
         ('absent', 'Absent'),
-        ('half_day', 'Half Day'),
         ('on_leave', 'On Leave'),
     ]
 
