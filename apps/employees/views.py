@@ -10,7 +10,8 @@ from .forms import EmployeeCreateForm, EmployeeUpdateForm
 @login_required
 def employee_list(request):
     profiles = EmployeeProfile.objects.filter(
-        employment_status='active'
+        employment_status='active',
+        user__role='worker'
     ).select_related('user', 'department')
 
     trade_filter = request.GET.get('trade', '')
@@ -29,12 +30,14 @@ def employee_list(request):
         )
 
     total_workers = EmployeeProfile.objects.filter(
-        employment_status='active'
+        employment_status='active',
+        user__role='worker'
     ).count()
 
     available_count = EmployeeProfile.objects.filter(
         is_available=True,
-        employment_status='active'
+        employment_status='active',
+        user__role='worker'
     ).count()
 
     context = {
@@ -43,9 +46,10 @@ def employee_list(request):
         'trade_filter': trade_filter,
         'total_workers': total_workers,
         'available_count': available_count,
-        'assigned_count': EmployeeProfile.objects.filter(   # ← ADDED
+        'assigned_count': EmployeeProfile.objects.filter(
             is_available=False,
-            employment_status='active'
+            employment_status='active',
+            user__role='worker'
         ).count(),
     }
     return render(request, 'employees/list.html', context)

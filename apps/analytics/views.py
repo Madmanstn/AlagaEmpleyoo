@@ -59,22 +59,27 @@ def dashboard_view(request):
         from apps.projects.models import ProjectAssignment
 
         total_workers = EmployeeProfile.objects.filter(
-            employment_status='active'
+            employment_status='active',
+            user__role='worker'
         ).count()
         available_workers = EmployeeProfile.objects.filter(
             is_available=True,
-            employment_status='active'
+            employment_status='active',
+            user__role='worker'
         ).count()
         overloaded_workers = EmployeeProfile.objects.filter(
             current_workload_hours__gte=40,
-            employment_status='active'
+            employment_status='active',
+            user__role='worker'
         ).count()
         available_workers_list = EmployeeProfile.objects.filter(
             is_available=True,
-            employment_status='active'
+            employment_status='active',
+            user__role='worker'
         ).select_related('user')[:5]
         top_performers = EmployeeProfile.objects.filter(
-            employment_status='active'
+            employment_status='active',
+            user__role='worker'
         ).select_related('user')[:5]
 
         performance_labels = json.dumps([
@@ -87,7 +92,8 @@ def dashboard_view(request):
         ])
 
         all_profiles = EmployeeProfile.objects.filter(
-            employment_status='active'
+            employment_status='active',
+            user__role='worker'
         ).select_related('user')
 
         workload_labels = []

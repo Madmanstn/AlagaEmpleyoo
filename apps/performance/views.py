@@ -10,7 +10,8 @@ from apps.employees.models import EmployeeProfile
 @login_required
 def performance_list(request):
     profiles = EmployeeProfile.objects.filter(
-        employment_status='active'
+        employment_status='active',
+        user__role='worker'
     ).select_related('user')
 
     context = {'profiles': profiles}
