@@ -58,11 +58,12 @@
                     <th>Reason</th>
                     <th>Status</th>
                     <th>Notes</th>
+                    <th></th>
                 </tr>
             </thead>
             <tbody>
                 {% for leave in leaves %}
-                <tr>
+                <tr style="cursor: pointer;" onclick="window.location='/attendance/my-leaves/{{ leave.pk }}/'">
                     <td>
                         <span class="badge bg-light text-dark">
                             {{ leave.get_leave_type_display }}
@@ -82,9 +83,7 @@
                         {% elif leave.status == 'denied' %}
                             <span class="badge bg-danger">Denied</span>
                         {% else %}
-                            <span class="badge bg-warning text-dark">
-                                Pending
-                            </span>
+                            <span class="badge bg-warning text-dark">Pending</span>
                         {% endif %}
                     </td>
                     <td>
@@ -92,10 +91,13 @@
                             {{ leave.review_notes|default:"—" }}
                         </small>
                     </td>
+                    <td>
+                        <i class="bi bi-chevron-right text-muted"></i>
+                    </td>
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="7">
+                    <td colspan="8">
                         <div class="empty-state">
                             <i class="bi bi-calendar-x"></i>
                             <p>No leave requests yet.</p>
@@ -111,4 +113,5 @@
         </table>
     </div>
 </div>
+
 {% endblock %}

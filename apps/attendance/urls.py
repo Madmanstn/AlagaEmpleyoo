@@ -14,6 +14,7 @@ urlpatterns = [
     # ─── Leave Request URLs ───────────────────────
     path('leave/', views.leave_request_create, name='leave_request'),
     path('my-leaves/', views.my_leave_requests, name='my_leaves'),
+    path('my-leaves/<int:pk>/', views.leave_detail, name='leave_detail'),
     path('leaves/', views.leave_list, name='leave_list'),
     path('leaves/<int:pk>/review/', views.leave_review, name='leave_review'),
 ]

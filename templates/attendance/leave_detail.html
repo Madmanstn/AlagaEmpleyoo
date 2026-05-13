@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Leave Request Details{% endblock %}
+
+{% block content %}
+
+<div class="d-flex align-items-center gap-2 mb-4">
+    <a href="/attendance/my-leaves/" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i> Back
+    </a>
+    <h5 class="fw-bold mb-0">Leave Request Details</h5>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="stat-card">
+
+            <!-- Status Banner -->
+            {% if leave.status == 'approved' %}
+            <div class="alert alert-success d-flex align-items-center gap-2 mb-4">
+                <i class="bi bi-check-circle-fill fs-5"></i>
+                <div>
+                    <strong>Approved</strong>
+                    {% if leave.reviewed_by %}
+                        — reviewed by {{ leave.reviewed_by.get_full_name }}
+                    {% endif %}
+                </div>
+            </div>
+            {% elif leave.status == 'denied' %}
+            <div class="alert alert-danger d-flex align-items-center gap-2 mb-4">
+                <i class="bi bi-x-circle-fill fs-5"></i>
+                <div>
+                    <strong>Denied</strong>
+                    {% if leave.reviewed_by %}
+                        — reviewed by {{ leave.reviewed_by.get_full_name }}
+                    {% endif %}
+                </div>
+            </div>
+            {% else %}
+            <div class="alert alert-warning d-flex align-items-center gap-2 mb-4">
+                <i class="bi bi-hourglass-split fs-5"></i>
+                <div><strong>Pending Review</strong> — awaiting HR decision</div>
+            </div>
+            {% endif %}
+
+            <!-- Details -->
+            <table class="table table-sm table-borderless">
+                <tbody>
+                    <tr>
+                        <td class="text-muted" style="width:160px;">Leave Type</td>
+                        <td>
+                            <span class="badge bg-light text-dark border">
+                                {{ leave.get_leave_type_display }}
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Start Date</td>
+                        <td><strong>{{ leave.start_date|date:"F j, Y" }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">End Date</td>
+                        <td><strong>{{ leave.end_date|date:"F j, Y" }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Total Days</td>
+                        <td>
+                            <span class="badge bg-primary">
+                                {{ leave.total_days }} day(s)
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Date Submitted</td>
+                        <td>{{ leave.created_at|date:"F j, Y — g:i A" }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted" style="vertical-align:top; padding-top:10px;">Reason</td>
+                        <td style="padding-top:10px;">
+                            <div class="p-3 bg-light rounded" style="white-space: pre-wrap; font-size: 0.875rem;">{{ leave.reason }}</div>
+                        </td>
+                    </tr>
+
+                    {% if leave.status != 'pending' %}
+                    <tr><td colspan="2"><hr class="my-2"></td></tr>
+                    <tr>
+                        <td class="text-muted">Reviewed By</td>
+                        <td>{{ leave.reviewed_by.get_full_name|default:"—" }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted" style="vertical-align:top; padding-top:10px;">HR Notes</td>
+                        <td style="padding-top:10px;">
+                            {% if leave.review_notes %}
+                            <div class="p-3 rounded border" style="font-size:0.875rem;
+                                {% if leave.status == 'approved' %}background:#f0fdf4; border-color:#bbf7d0;
+                                {% else %}background:#fef2f2; border-color:#fecaca;{% endif %}">
+                                {{ leave.review_notes }}
+                            </div>
+                            {% else %}
+                            <span class="text-muted">No notes provided.</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

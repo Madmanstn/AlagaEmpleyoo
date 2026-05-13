@@ -252,6 +252,13 @@ def my_leave_requests(request):
     )
 
 
+# ─── WORKER VIEWS SINGLE LEAVE DETAIL ─────────────
+@login_required
+def leave_detail(request, pk):
+    leave = get_object_or_404(LeaveRequest, pk=pk, employee=request.user)
+    return render(request, 'attendance/leave_detail.html', {'leave': leave})
+
+
 # ─── HR VIEWS ALL LEAVE REQUESTS ──────────────────
 @login_required
 @not_worker
@@ -294,7 +301,6 @@ def leave_review(request, pk):
             today = date.today()
 
             if reviewed.status == 'approved':
-                # Create attendance records for each leave day
                 current = reviewed.start_date
                 while current <= reviewed.end_date:
                     AttendanceRecord.objects.get_or_create(
@@ -307,7 +313,6 @@ def leave_review(request, pk):
                     )
                     current += timedelta(days=1)
 
-                # ✅ Update EmployeeProfile if leave covers today
                 if reviewed.start_date <= today <= reviewed.end_date:
                     try:
                         profile = reviewed.employee.profile
@@ -317,7 +322,6 @@ def leave_review(request, pk):
                         pass
 
             elif reviewed.status == 'denied':
-                # ✅ Revert profile back to active if it was set to on_leave
                 if reviewed.start_date <= today <= reviewed.end_date:
                     try:
                         profile = reviewed.employee.profile
@@ -327,7 +331,6 @@ def leave_review(request, pk):
                     except Exception:
                         pass
 
-            # Notify worker
             try:
                 from apps.notifications.utils import send_notification
                 status_text = reviewed.status
