@@ -160,15 +160,29 @@
                     <i class="bi bi-lightbulb text-warning"></i>
                     Recent AI Insights
                 </h6>
-                <form method="POST" action="/ai/generate-insights/">
-                    {% csrf_token %}
-                    <button type="submit"
-                            class="btn btn-sm btn-warning"
-                            onclick="return confirm('Generate AI insights for all workers? This may take a moment.')">
-                        <i class="bi bi-arrow-clockwise"></i> Generate Insights
-                    </button>
-                </form>
+                <button id="generateBtn"
+                        class="btn btn-sm btn-warning"
+                        onclick="startInsightStream()">
+                    <i class="bi bi-arrow-clockwise"></i> Generate Insights
+                </button>
             </div>
+
+            <!-- Progress bar (hidden until streaming starts) -->
+            <div id="progressWrapper" style="display:none;" class="mb-3">
+                <div class="d-flex justify-content-between mb-1">
+                    <small class="text-muted" id="progressLabel">
+                        Analyzing workers...
+                    </small>
+                    <small class="text-muted" id="progressCount">0 / 0</small>
+                </div>
+                <div class="progress" style="height:6px;">
+                    <div id="progressBar"
+                         class="progress-bar progress-bar-striped progress-bar-animated bg-warning"
+                         style="width:0%;">
+                    </div>
+                </div>
+            </div>
+
             <div class="table-responsive">
                 <table class="table table-sm table-hover">
                     <thead class="table-light">
@@ -180,7 +194,7 @@
                             <th>Date</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody id="insightsTableBody">
                         {% for insight in recent_insights %}
                         <!-- Summary Row -->
                         <tr style="cursor:pointer;"
@@ -240,7 +254,7 @@
                             </td>
                         </tr>
                         {% empty %}
-                        <tr>
+                        <tr id="emptyRow">
                             <td colspan="5"
                                 class="text-center text-muted py-3">
                                 No AI insights yet. Click "Generate Insights" to analyze all workers.
@@ -260,21 +274,136 @@ function toggleInsight(id) {
     const row = document.getElementById(id);
     const insightId = id.replace('insight-', '');
     const icon = document.getElementById('icon-' + insightId);
-
     const isHidden = row.style.display === 'none' || row.style.display === '';
-
     if (isHidden) {
         row.style.display = 'table-row';
         icon.style.transform = 'rotate(180deg)';
-        icon.classList.remove('text-muted');
-        icon.classList.add('text-warning');
+        icon.classList.replace('text-muted', 'text-warning');
     } else {
         row.style.display = 'none';
         icon.style.transform = 'rotate(0deg)';
-        icon.classList.remove('text-warning');
-        icon.classList.add('text-muted');
+        icon.classList.replace('text-warning', 'text-muted');
     }
 }
+
+function startInsightStream() {
+    if (!confirm('Generate AI insights for all workers? This may take a moment.')) return;
+
+    const btn = document.getElementById('generateBtn');
+    const progressWrapper = document.getElementById('progressWrapper');
+    const progressBar = document.getElementById('progressBar');
+    const progressLabel = document.getElementById('progressLabel');
+    const progressCount = document.getElementById('progressCount');
+    const tbody = document.getElementById('insightsTableBody');
+
+    // Disable button, show progress
+    btn.disabled = true;
+    btn.innerHTML = '<i class="bi bi-hourglass-split"></i> Generating...';
+    progressWrapper.style.display = 'block';
+
+    // Remove empty-state row if present
+    const emptyRow = document.getElementById('emptyRow');
+    if (emptyRow) emptyRow.remove();
+
+    let total = 0;
+    let done = 0;
+
+    const evtSource = new EventSource('/ai/stream-insights/');
+
+    evtSource.onmessage = function(e) {
+        const data = JSON.parse(e.data);
+
+        if (data.type === 'start') {
+            total = data.total;
+            progressCount.textContent = `0 / ${total}`;
+            progressLabel.textContent = `Analyzing ${total} worker(s)...`;
+        }
+
+        else if (data.type === 'insight') {
+            done = data.progress;
+            const pct = Math.round((done / total) * 100);
+            progressBar.style.width = pct + '%';
+            progressCount.textContent = `${done} / ${total}`;
+            progressLabel.textContent = `Analyzed: ${data.name}`;
+
+            // Build and prepend the two rows
+            const uid = 'stream-' + data.id;
+            const summaryRow = document.createElement('tr');
+            summaryRow.style.cursor = 'pointer';
+            summaryRow.title = 'Click to expand';
+            summaryRow.setAttribute('onclick', `toggleInsight('${uid}')`);
+            summaryRow.style.animation = 'fadeInRow 0.4s ease';
+            summaryRow.innerHTML = `
+                <td><strong>${data.name}</strong></td>
+                <td><span class="badge bg-info">${data.insight_type}</span></td>
+                <td>${data.period}</td>
+                <td><small class="text-muted">${data.preview}</small></td>
+                <td>
+                    <div class="d-flex align-items-center justify-content-between gap-2">
+                        <small>${data.date}</small>
+                        <i class="bi bi-chevron-down text-muted"
+                           id="icon-${data.id}"
+                           style="font-size:12px; transition: transform 0.2s;"></i>
+                    </div>
+                </td>
+            `;
+
+            const expandRow = document.createElement('tr');
+            expandRow.id = uid;
+            expandRow.style.display = 'none';
+            expandRow.innerHTML = `
+                <td colspan="5" class="bg-light p-0">
+                    <div class="p-3 border-start border-4 border-warning">
+                        <p class="fw-semibold mb-2" style="font-size:13px;">
+                            <i class="bi bi-lightbulb text-warning"></i>
+                            Full Insight — ${data.name}
+                            <span class="badge bg-info ms-1">${data.insight_type}</span>
+                            <span class="text-muted fw-normal ms-1" style="font-size:11px;">${data.date}</span>
+                        </p>
+                        <p class="mb-0 text-muted"
+                           style="font-size:13px; white-space:pre-line; line-height:1.6;">
+                            ${data.full}
+                        </p>
+                    </div>
+                </td>
+            `;
+
+            // Prepend so newest appears first
+            tbody.insertBefore(expandRow, tbody.firstChild);
+            tbody.insertBefore(summaryRow, tbody.firstChild);
+        }
+
+        else if (data.type === 'error') {
+            done = data.progress;
+            progressLabel.textContent = `Error on: ${data.name}`;
+        }
+
+        else if (data.type === 'done') {
+            evtSource.close();
+            progressBar.classList.remove('progress-bar-animated');
+            progressBar.classList.replace('bg-warning', 'bg-success');
+            progressLabel.textContent = `Done! ${total} insight(s) generated.`;
+            progressCount.textContent = `${total} / ${total}`;
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-arrow-clockwise"></i> Generate Insights';
+        }
+    };
+
+    evtSource.onerror = function() {
+        evtSource.close();
+        progressLabel.textContent = 'Connection error. Please try again.';
+        progressBar.classList.replace('bg-warning', 'bg-danger');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-arrow-clockwise"></i> Generate Insights';
+    };
+}
 </script>
+
+<style>
+@keyframes fadeInRow {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+</style>
 
 {% endblock %}

@@ -1,8 +1,8 @@
 import json
-from concurrent.futures import ThreadPoolExecutor, as_completed
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.http import StreamingHttpResponse
 from .models import AIAssignmentLog, AIInsight
 from .services import (
     assign_employees_to_project,
@@ -192,36 +192,69 @@ def analyze_worker(request, worker_id):
 
 @login_required
 def generate_all_insights(request):
+    """Legacy POST endpoint — kept for fallback."""
     if not request.user.is_hr():
         messages.error(request, 'Access denied.')
         return redirect('/ai/')
+    return redirect('/ai/')
 
-    if request.method == 'POST':
-        workers = list(User.objects.filter(role='worker'))
 
-        def analyze_one(worker):
-            insight_text = analyze_employee_performance(worker)
-            AIInsight.objects.create(
-                employee=worker,
-                insight_type='general',
-                analysis_period='manual',
-                content=insight_text,
-            )
-            return worker.get_full_name()
-
-        count = 0
-        with ThreadPoolExecutor(max_workers=5) as executor:
-            futures = [executor.submit(analyze_one, w) for w in workers]
-            for future in as_completed(futures):
-                try:
-                    future.result()
-                    count += 1
-                except Exception as e:
-                    print(f"Insight error: {e}")
-
-        messages.success(
-            request,
-            f'AI insights generated for {count} worker(s).'
+@login_required
+def stream_insights(request):
+    """
+    SSE endpoint — streams one JSON event per worker as insights are generated.
+    Each event: data: {"name": "...", "type": "...", "period": "...",
+                       "preview": "...", "full": "...", "date": "..."}
+    """
+    if not request.user.is_hr():
+        return StreamingHttpResponse(
+            'data: {"error": "Access denied"}\n\n',
+            content_type='text/event-stream'
         )
 
-    return redirect('/ai/')
+    def event_stream():
+        workers = list(User.objects.filter(role='worker'))
+        total = len(workers)
+
+        # Send total count first so JS can show a progress bar
+        yield f'data: {json.dumps({"type": "start", "total": total})}\n\n'
+
+        for i, worker in enumerate(workers, 1):
+            try:
+                insight_text = analyze_employee_performance(worker)
+                insight = AIInsight.objects.create(
+                    employee=worker,
+                    insight_type='general',
+                    analysis_period='manual',
+                    content=insight_text,
+                )
+                payload = {
+                    'type': 'insight',
+                    'id': insight.id,
+                    'name': worker.get_full_name(),
+                    'insight_type': insight.get_insight_type_display(),
+                    'period': insight.analysis_period,
+                    'preview': insight_text[:100] + '…' if len(insight_text) > 100 else insight_text,
+                    'full': insight_text,
+                    'date': insight.created_at.strftime('%b %d, %Y'),
+                    'progress': i,
+                }
+            except Exception as e:
+                payload = {
+                    'type': 'error',
+                    'name': worker.get_full_name(),
+                    'message': str(e),
+                    'progress': i,
+                }
+
+            yield f'data: {json.dumps(payload)}\n\n'
+
+        yield f'data: {json.dumps({"type": "done", "total": total})}\n\n'
+
+    response = StreamingHttpResponse(
+        event_stream(),
+        content_type='text/event-stream'
+    )
+    response['Cache-Control'] = 'no-cache'
+    response['X-Accel-Buffering'] = 'no'  # Disables Nginx buffering
+    return response
