@@ -47,6 +47,9 @@ def dashboard_view(request):
         late_today = AttendanceRecord.objects.filter(
             date=today, status='late'
         ).count()
+        on_leave_today = AttendanceRecord.objects.filter(
+            date=today, status='on_leave'
+        ).count()   
         recent_attendance = AttendanceRecord.objects.filter(
             date=today
         ).select_related('employee').order_by('-time_in')[:10]
@@ -159,6 +162,7 @@ def dashboard_view(request):
         'performance_scores': performance_scores,
         'workload_labels': workload_labels,
         'workload_hours': workload_hours,
+        'on_leave_today': on_leave_today,
     })
 
 
@@ -248,13 +252,33 @@ def system_analytics_view(request):
     avg_safety = round(KPI.objects.aggregate(avg=Avg('safety_compliance'))['avg'] or 0, 1)
     avg_attendance_kpi = round(KPI.objects.aggregate(avg=Avg('attendance_rate'))['avg'] or 0, 1)
 
-    top_kpis = KPI.objects.select_related('employee').order_by('-kpi_score')[:5]
-    top_kpi_labels = json.dumps([k.employee.first_name or k.employee.username for k in top_kpis])
-    top_kpi_scores = json.dumps([float(k.kpi_score) for k in top_kpis])
+    # ✅ FIXED: Group by employee__id (unique per worker) + filter workers only
+    #           This prevents duplicate bars when a worker has multiple KPI records
+    top_kpis = (
+        KPI.objects
+        .filter(employee__role='worker')
+        .values('employee__id', 'employee__first_name', 'employee__username')
+        .annotate(avg_score=Avg('kpi_score'))
+        .order_by('-avg_score')[:5]
+    )
+    top_kpi_labels = json.dumps([
+        k['employee__first_name'] or k['employee__username'] for k in top_kpis
+    ])
+    top_kpi_scores = json.dumps([round(float(k['avg_score']), 1) for k in top_kpis])
 
-    bottom_kpis = KPI.objects.select_related('employee').filter(kpi_score__gt=0).order_by('kpi_score')[:5]
-    bottom_kpi_labels = json.dumps([k.employee.first_name or k.employee.username for k in bottom_kpis])
-    bottom_kpi_scores = json.dumps([float(k.kpi_score) for k in bottom_kpis])
+    # ✅ FIXED: Same fix applied to bottom performers
+    bottom_kpis = (
+        KPI.objects
+        .filter(employee__role='worker')
+        .values('employee__id', 'employee__first_name', 'employee__username')
+        .annotate(avg_score=Avg('kpi_score'))
+        .filter(avg_score__gt=0)
+        .order_by('avg_score')[:5]
+    )
+    bottom_kpi_labels = json.dumps([
+        k['employee__first_name'] or k['employee__username'] for k in bottom_kpis
+    ])
+    bottom_kpi_scores = json.dumps([round(float(k['avg_score']), 1) for k in bottom_kpis])
 
     goals_pending = PerformanceGoal.objects.filter(status='pending').count()
     goals_in_progress = PerformanceGoal.objects.filter(status='in_progress').count()
