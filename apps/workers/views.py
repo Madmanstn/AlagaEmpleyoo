@@ -15,7 +15,6 @@ def my_profile(request):
     except Exception:
         profile = None
 
-    # Calculate live workload from active assignments
     current_workload = ProjectAssignment.objects.filter(
         employee=user,
         is_active=True
@@ -32,7 +31,6 @@ def my_profile(request):
 def my_attendance(request):
     from apps.attendance.models import AttendanceRecord
     from datetime import date
-    import calendar
 
     today = date.today()
 
@@ -68,8 +66,7 @@ def my_attendance(request):
 
 @login_required
 def my_performance(request):
-    from apps.performance.models import KPI, SupervisorRating
-    from apps.performance.models import PerformanceGoal
+    from apps.performance.models import KPI, SupervisorRating, PerformanceGoal
 
     user = request.user
 
@@ -85,12 +82,29 @@ def my_performance(request):
     if ratings.exists():
         avg_rating = round(sum(r.overall_score for r in ratings) / ratings.count(), 1)
 
+    # ✅ Per-metric averages — same as HR view so numbers match
+    metric_avgs = {
+        'productivity': 0,
+        'efficiency': 0,
+        'attendance_rate': 0,
+        'quality_of_work': 0,
+        'team_collaboration': 0,
+        'safety_compliance': 0,
+    }
+    if kpis.exists():
+        count = kpis.count()
+        for key in metric_avgs:
+            metric_avgs[key] = round(
+                sum(getattr(k, key) for k in kpis) / count, 1
+            )
+
     context = {
         'kpis': kpis,
         'ratings': ratings,
         'goals': goals,
         'avg_kpi': avg_kpi,
         'avg_rating': avg_rating,
+        'metric_avgs': metric_avgs,
     }
     return render(request, 'workers/my_performance.html', context)
 
@@ -101,7 +115,6 @@ def my_assignment(request):
 
     user = request.user
 
-    # Only show assignments where the project is still active/planning
     assignments = ProjectAssignment.objects.filter(
         employee=user,
         is_active=True
@@ -109,7 +122,6 @@ def my_assignment(request):
         project__status__in=['completed', 'cancelled']
     ).select_related('project')
 
-    # Past = inactive assignments OR completed/cancelled projects
     past_assignments = ProjectAssignment.objects.filter(
         employee=user
     ).filter(

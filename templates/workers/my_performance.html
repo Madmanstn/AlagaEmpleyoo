@@ -40,7 +40,7 @@
     <h6 class="fw-bold mb-1">
         <i class="bi bi-pie-chart text-primary"></i>
         My KPI Breakdown
-        <small class="text-muted fw-normal ms-1">(latest period: {{ kpis.0.period }})</small>
+        <small class="text-muted fw-normal ms-1">(average across all periods)</small>
     </h6>
     <p class="text-muted mb-3" style="font-size:12px;">
         Employee Performance KPIs Analysis
@@ -211,11 +211,13 @@
 function makeDonut(id, value, color) {
     const ctx = document.getElementById(id);
     if (!ctx) return;
+    const display = value || 0;
+    const fill = display > 0 ? display : 0.1;
     new Chart(ctx, {
         type: 'doughnut',
         data: {
             datasets: [{
-                data: [value, 100 - value],
+                data: [fill, 100 - fill],
                 backgroundColor: [color, '#e9ecef'],
                 borderWidth: 0,
                 hoverOffset: 0,
@@ -238,19 +240,20 @@ function makeDonut(id, value, color) {
                 ctx.fillStyle = color;
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
-                ctx.fillText(value + '%', left + width / 2, top + height / 2);
+                ctx.fillText(display + '%', left + width / 2, top + height / 2);
                 ctx.restore();
             }
         }]
     });
 }
 
-makeDonut('chartProductivity',  {{ kpis.0.productivity }},      '#4361ee');
-makeDonut('chartEfficiency',    {{ kpis.0.efficiency }},         '#f77f00');
-makeDonut('chartAttendance',    {{ kpis.0.attendance_rate }},    '#2dc653');
-makeDonut('chartQuality',       {{ kpis.0.quality_of_work }},    '#e63946');
-makeDonut('chartCollaboration', {{ kpis.0.team_collaboration }}, '#7b2d8b');
-makeDonut('chartSafety',        {{ kpis.0.safety_compliance }},  '#8b5e3c');
+// ✅ Now uses metric_avgs (averages) instead of kpis.0 (latest only)
+makeDonut('chartProductivity',   {{ metric_avgs.productivity }},      '#4361ee');
+makeDonut('chartEfficiency',     {{ metric_avgs.efficiency }},         '#f77f00');
+makeDonut('chartAttendance',     {{ metric_avgs.attendance_rate }},    '#2dc653');
+makeDonut('chartQuality',        {{ metric_avgs.quality_of_work }},    '#e63946');
+makeDonut('chartCollaboration',  {{ metric_avgs.team_collaboration }}, '#7b2d8b');
+makeDonut('chartSafety',         {{ metric_avgs.safety_compliance }},  '#8b5e3c');
 </script>
 {% endif %}
 

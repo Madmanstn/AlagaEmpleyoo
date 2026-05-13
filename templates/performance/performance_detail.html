@@ -214,15 +214,21 @@
 
 <!-- Chart.js -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+{% if kpis.exists %}
 <script>
 function makeDonut(id, value, color) {
     const ctx = document.getElementById(id);
     if (!ctx) return;
+
+    // display shows the real value; fill ensures chart renders as full ring when 0
+    const display = value || 0;
+    const fill = display > 0 ? display : 0.1;
+
     new Chart(ctx, {
         type: 'doughnut',
         data: {
             datasets: [{
-                data: [value, 100 - value],
+                data: [fill, 100 - fill],
                 backgroundColor: [color, '#e9ecef'],
                 borderWidth: 0,
                 hoverOffset: 0,
@@ -245,7 +251,7 @@ function makeDonut(id, value, color) {
                 ctx.fillStyle = color;
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
-                ctx.fillText(value + '%', left + width / 2, top + height / 2);
+                ctx.fillText(display + '%', left + width / 2, top + height / 2);
                 ctx.restore();
             }
         }]
@@ -259,5 +265,6 @@ makeDonut('chartQuality',        {{ metric_avgs.quality_of_work }},    '#e63946'
 makeDonut('chartCollaboration',  {{ metric_avgs.team_collaboration }}, '#7b2d8b');
 makeDonut('chartSafety',         {{ metric_avgs.safety_compliance }},  '#8b5e3c');
 </script>
+{% endif %}
 
 {% endblock %}
