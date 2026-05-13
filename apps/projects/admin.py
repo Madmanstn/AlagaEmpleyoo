@@ -32,11 +32,3 @@ class TaskAdmin(admin.ModelAdmin):
     list_filter = ['status', 'is_completed']
     search_fields = ['title', 'project__name']
 
-
-@admin.register(WorkloadSnapshot)
-class WorkloadSnapshotAdmin(admin.ModelAdmin):
-    list_display = [
-        'employee', 'date', 'active_tasks',
-        'active_projects', 'total_hours_assigned', 'is_overloaded'
-    ]
-    list_filter = ['is_overloaded', 'date']
