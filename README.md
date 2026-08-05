@@ -23,6 +23,7 @@ macOS / Linux:
 bash
 python3 -m venv venv
 source venv/bin/activate
+
 3. Install dependencies
 bash
 pip install -r requirements.txt
@@ -35,14 +36,16 @@ GROQ_API_KEY=your-groq-api-key-here
 DEBUG=True
 ALLOWED_HOSTS=localhost,127.0.0.1
 
-Never commit your .env file. It's already excluded via .gitignore. You can generate a new Django secret key at https://djecrety.ir/ if needed. Get a free Groq API key at https://console.groq.com/
+
 
 5. Run database migrations
 bash
 python manage.py migrate
+
 6. Create a superuser (admin account)
 bash
 python manage.py createsuperuser
+
 7. Run the development server
 bash
 python manage.py runserver
