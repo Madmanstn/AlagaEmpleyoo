@@ -1,8 +1,8 @@
 from django.contrib import admin
-from django.urls import path, include
+from django.urls import path, include, re_path
 from django.conf import settings
-from django.conf.urls.static import static
 from django.shortcuts import redirect
+from django.views.static import serve
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -16,4 +16,9 @@ urlpatterns = [
     path('ai/', include('apps.ai_assistant.urls')),
     path('notifications/', include('apps.notifications.urls')),
     path('my-profile/', include('apps.workers.urls')),
-] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+    # Uploaded avatars, served in production too (django's static() helper only
+    # works with DEBUG on). Render's free disk is temporary, so uploads last
+    # until the app sleeps or redeploys; move to cloud storage to keep them.
+    re_path(r'^media/(?P<path>.*)$', serve, {'document_root': settings.MEDIA_ROOT}),
+]
